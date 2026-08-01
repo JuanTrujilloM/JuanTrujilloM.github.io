@@ -1,0 +1,114 @@
+---
+import Logo from './Logo.astro'
+import { Heading, Link } from 'accessible-astro-components'
+import { Icon } from 'astro-icon/components'
+import { defaultLang, useTranslations, type Lang } from '@i18n/ui'
+import { socials, contact } from '@data/site'
+
+/**
+ * Footer — localized, with attribution to the MIT template it is based on.
+ */
+const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
+const t = useTranslations(lang)
+const base = lang === defaultLang ? '/' : `/${lang}/`
+const currentYear = new Date().getFullYear()
+---
+
+<footer>
+  <section class="py-20">
+    <Heading level="h2" class="sr-only">{t('nav.contact')}</Heading>
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <Logo loading="lazy" />
+        <p class="footer-tagline">{t('hero.role')}</p>
+        <ul class="footer-socials" aria-label={contact.name}>
+          {
+            socials.map((s) => (
+              <li>
+                <Link href={s.href} isExternal={!s.href.startsWith('mailto:')} hideIcon aria-label={s.label}>
+                  <Icon aria-hidden="true" name={s.icon} size="1.5rem" />
+                </Link>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer">
+        <ul>
+          <li><Link href={`${base}#about`}>{t('nav.about')}</Link></li>
+          <li><Link href={`${base}#projects`}>{t('nav.projects')}</Link></li>
+          <li><Link href={`${base}#stack`}>{t('nav.stack')}</Link></li>
+          <li><Link href={`${base}#experience`}>{t('nav.experience')}</Link></li>
+          <li><Link href={`${base}#contact`}>{t('nav.contact')}</Link></li>
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <section class="py-8">
+    <div class="container footer-bottom">
+      <p>&copy; {currentYear} {contact.name}. {t('footer.rights')}</p>
+      <p class="footer-built">{t('footer.built')}</p>
+      <p>
+        <Link href={`${base}#top`}>
+          {t('footer.top')}
+          <Icon aria-hidden="true" name="lucide:arrow-up" size="1rem" />
+        </Link>
+      </p>
+    </div>
+  </section>
+</footer>
+
+<style lang="scss">
+  section {
+    border-top: 1px solid var(--border-color-subtle);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+
+    @media (min-width: 40rem) {
+      grid-template-columns: 2fr 1fr;
+    }
+  }
+
+  .footer-tagline {
+    margin-block: var(--space-s);
+    max-inline-size: 40ch;
+    opacity: 0.85;
+  }
+
+  .footer-socials {
+    display: flex;
+    gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+
+  .footer-nav ul {
+    display: grid;
+    gap: var(--space-2xs);
+    list-style: none;
+    padding: 0;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    font-size: var(--font-size--1);
+
+    @media (min-width: 55rem) {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .footer-built {
+    opacity: 0.7;
+  }
+</style>

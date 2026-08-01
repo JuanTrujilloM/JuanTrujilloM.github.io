@@ -1,0 +1,35 @@
+---
+import Section from '@components/Section.astro'
+import ProjectCard from '@components/ProjectCard.astro'
+import { defaultLang, useTranslations, type Lang } from '@i18n/ui'
+import { projects } from '@data/projects'
+
+const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
+const t = useTranslations(lang)
+---
+
+<Section id="projects" title={t('projects.title')} subtitle={t('projects.subtitle')}>
+  <ul class="projects-grid">
+    {
+      projects.map((project) => (
+        <li>
+          <ProjectCard project={project} lang={lang} />
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style lang="scss">
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-l);
+    list-style: none;
+    padding: 0;
+
+    @media (min-width: 48rem) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

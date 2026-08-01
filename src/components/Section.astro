@@ -1,0 +1,56 @@
+---
+import { Heading } from 'accessible-astro-components'
+
+/**
+ * Section wrapper with an anchor id, optional heading and subtitle.
+ */
+interface Props {
+  id: string
+  title?: string
+  subtitle?: string
+  class?: string
+}
+
+const { id, title, subtitle, class: className } = Astro.props
+---
+
+<section id={id} class:list={['section', className]}>
+  <div class="container">
+    {
+      (title || subtitle) && (
+        <div class="section-head">
+          {title && (
+            <Heading level="h2" class="section-title">
+              {title}
+            </Heading>
+          )}
+          {subtitle && <p class="section-subtitle">{subtitle}</p>}
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</section>
+
+<style lang="scss">
+  .section {
+    scroll-margin-top: var(--space-xl);
+    padding-block: var(--space-2xl);
+    border-top: 1px solid var(--border-color-subtle);
+  }
+
+  .section-head {
+    max-inline-size: var(--font-measure);
+    margin-block-end: var(--space-xl);
+  }
+
+  .section-title {
+    margin-block-end: var(--space-2xs);
+  }
+
+  .section-subtitle {
+    color: var(--foreground-color);
+    opacity: 0.85;
+    font-size: var(--font-size-1);
+  }
+</style>

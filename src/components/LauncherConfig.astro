@@ -1,0 +1,57 @@
+---
+import { Launcher, LauncherPreferences, LauncherSwitch, LauncherNav, LauncherLink } from 'accessible-astro-launcher'
+import { Icon } from 'astro-icon/components'
+import { defaultLang, useTranslations, type Lang } from '@i18n/ui'
+import { socials } from '@data/site'
+
+/**
+ * Command launcher (Cmd/Ctrl + K): quick access to preferences, page sections
+ * and social links. Localized to the current route's language.
+ */
+const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
+const t = useTranslations(lang)
+const base = lang === defaultLang ? '/' : `/${lang}/`
+
+const L = {
+  es: { pref: 'Preferencias', nav: 'Ir a', social: 'Redes', dark: 'Modo oscuro', contrast: 'Alto contraste', motion: 'Reducir movimiento' },
+  en: { pref: 'Preferences', nav: 'Go to', social: 'Socials', dark: 'Dark mode', contrast: 'High contrast', motion: 'Reduced motion' },
+}[lang]
+
+const preferenceItems = [
+  { label: L.dark, onAction: 'toggle-dark-mode' },
+  { label: L.contrast, onAction: 'toggle-high-contrast' },
+  { label: L.motion, onAction: 'toggle-reduced-motion' },
+]
+
+const navItems = [
+  { label: t('nav.about'), href: `${base}#about` },
+  { label: t('nav.projects'), href: `${base}#projects` },
+  { label: t('nav.stack'), href: `${base}#stack` },
+  { label: t('nav.experience'), href: `${base}#experience` },
+  { label: t('nav.contact'), href: `${base}#contact` },
+]
+---
+
+<Launcher id="site-launcher">
+  <LauncherPreferences label={L.pref}>
+    {preferenceItems.map((item) => <LauncherSwitch label={item.label} onAction={item.onAction} />)}
+  </LauncherPreferences>
+
+  <LauncherNav label={L.nav}>
+    {navItems.map((item) => <LauncherLink label={item.label} href={item.href} />)}
+  </LauncherNav>
+
+  <LauncherNav label={L.social}>
+    {
+      socials.map((item) => (
+        <LauncherLink
+          label={item.label}
+          href={item.href}
+          {...(item.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+        >
+          <Icon slot="icon" aria-hidden="true" name={item.icon} size="16" />
+        </LauncherLink>
+      ))
+    }
+  </LauncherNav>
+</Launcher>

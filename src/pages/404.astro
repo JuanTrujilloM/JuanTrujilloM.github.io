@@ -1,0 +1,56 @@
+---
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { Heading, Link } from 'accessible-astro-components'
+import { Icon } from 'astro-icon/components'
+import { ui } from '@i18n/ui'
+---
+
+<DefaultLayout title="404">
+  <section class="notfound">
+    <div class="container">
+      <p class="notfound-code" aria-hidden="true">404</p>
+      <Heading level="h1">{ui.es['notfound.title']} · {ui.en['notfound.title']}</Heading>
+      <p class="notfound-text">{ui.es['notfound.text']}</p>
+      <p class="notfound-text">{ui.en['notfound.text']}</p>
+      <div class="notfound-cta">
+        <Link href="/" isButton type="primary">
+          <Icon aria-hidden="true" name="lucide:home" size="1.25rem" />
+          {ui.es['notfound.cta']}
+        </Link>
+        <Link href="/en/" isButton type="secondary">
+          <Icon aria-hidden="true" name="lucide:home" size="1.25rem" />
+          {ui.en['notfound.cta']}
+        </Link>
+      </div>
+    </div>
+  </section>
+</DefaultLayout>
+
+<style lang="scss">
+  .notfound {
+    padding-block: var(--space-3xl);
+  }
+
+  .notfound-code {
+    font-size: var(--font-size-7);
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .notfound-text {
+    max-inline-size: var(--font-measure);
+    margin-block-start: var(--space-s);
+    font-size: var(--font-size-1);
+  }
+
+  .notfound-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-l);
+  }
+</style>

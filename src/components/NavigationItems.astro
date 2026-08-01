@@ -1,0 +1,76 @@
+---
+import { Link, DarkMode } from 'accessible-astro-components'
+import { LauncherTrigger } from 'accessible-astro-launcher'
+import { Icon } from 'astro-icon/components'
+import themeConfig from '@theme-config'
+import { defaultLang, languages, useTranslations, type Lang } from '@i18n/ui'
+
+/**
+ * Navigation Items — localized, anchor-based single-page navigation
+ * plus a language toggle, GitHub link, dark-mode toggle and the launcher.
+ */
+const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
+const t = useTranslations(lang)
+
+const base = lang === defaultLang ? '/' : `/${lang}/`
+const otherLang: Lang = lang === 'es' ? 'en' : 'es'
+const otherHref = otherLang === defaultLang ? '/' : `/${otherLang}/`
+
+const items = [
+  { label: t('nav.about'), href: `${base}#about` },
+  { label: t('nav.projects'), href: `${base}#projects` },
+  { label: t('nav.stack'), href: `${base}#stack` },
+  { label: t('nav.experience'), href: `${base}#experience` },
+  { label: t('nav.contact'), href: `${base}#contact` },
+]
+
+const githubUrl = themeConfig.socials?.find((s) => s.label === 'GitHub')?.href ?? 'https://github.com/JuanTrujilloM'
+---
+
+<ul class="menu">
+  {
+    items.map((item) => (
+      <li class="menu-item">
+        <Link href={item.href}>{item.label}</Link>
+      </li>
+    ))
+  }
+
+  <li class="menu-item lang-switch">
+    <Link href={otherHref} class="lang-link" aria-label={t('lang.switch.aria')}>
+      <Icon aria-hidden="true" name="lucide:languages" size="20" />
+      <span>{languages[otherLang]}</span>
+    </Link>
+  </li>
+
+  <li class="menu-item type-icon animate-rotate">
+    <Link href={githubUrl} isExternal hideIcon>
+      <Icon aria-hidden="true" name="lucide:github" size="32" />
+      <span class="sr-only">{t('nav.github.aria')}</span>
+    </Link>
+  </li>
+
+  {
+    themeConfig.navigation.darkmode && (
+      <li class="menu-item type-icon animate-rotate">
+        <DarkMode>
+          <Icon aria-hidden="true" name="lucide:moon" slot="light" />
+          <Icon aria-hidden="true" name="lucide:sun" slot="dark" />
+        </DarkMode>
+      </li>
+    )
+  }
+
+  <li class="menu-item desktop-launcher">
+    <LauncherTrigger launcherId="site-launcher" compact={true} gradientBorder={true} />
+  </li>
+</ul>
+
+<style lang="scss">
+  .lang-switch .lang-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4xs);
+    font-weight: 600;
+  }
+</style>

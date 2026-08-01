@@ -1,0 +1,245 @@
+---
+import Section from '@components/Section.astro'
+import { Icon } from 'astro-icon/components'
+import { defaultLang, useTranslations, type Lang } from '@i18n/ui'
+import { tracks } from '@data/site'
+
+const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
+const t = useTranslations(lang)
+
+const facts = [
+  { icon: 'lucide:graduation-cap', label: t('about.education.label'), value: t('about.education.value'), meta: t('about.education.dates') },
+  { icon: 'lucide:award', label: t('about.gpa.label'), value: t('about.gpa.value') },
+  { icon: 'lucide:map-pin', label: t('about.location.label'), value: t('about.location.value') },
+  { icon: 'lucide:languages', label: t('about.languages.label'), value: t('about.languages.value') },
+]
+---
+
+<Section id="about" title={t('about.title')}>
+  <div class="about-grid">
+    <div class="about-prose">
+      <p>{t('about.p1')}</p>
+      <p>{t('about.p2')}</p>
+    </div>
+    <ul class="about-facts">
+      {
+        facts.map((f) => (
+          <li class="fact">
+            <span class="fact-icon" aria-hidden="true">
+              <Icon name={f.icon} size="1.35rem" />
+            </span>
+            <span class="fact-body">
+              <span class="fact-label">{f.label}</span>
+              <span class="fact-value">{f.value}</span>
+              {f.meta && <span class="fact-meta">{f.meta}</span>}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="about-tracks">
+    <h3 class="tracks-title">{t('about.tracks.title')}</h3>
+    <p class="tracks-intro">{t('about.tracks.intro')}</p>
+    <div class="tracks-grid">
+      {
+        tracks.map((track) => (
+          <div class="track-card">
+            <div class="track-head">
+              <span class="track-icon" aria-hidden="true">
+                <Icon name={track.icon} size="1.5rem" />
+              </span>
+              <div>
+                <p class="track-name">{track.name[lang]}</p>
+                <p class="track-count">
+                  {track.courses[lang].length} {t('about.tracks.courses')}
+                </p>
+              </div>
+            </div>
+            {track.courses[lang].length > 0 && (
+              <ul class="track-courses">
+                {track.courses[lang].map((course) => (
+                  <li>
+                    <Icon class="course-icon" name="lucide:check" size="1rem" aria-hidden="true" />
+                    <span>{course}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</Section>
+
+<style lang="scss">
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+
+    @media (min-width: 55rem) {
+      grid-template-columns: 1.3fr 1fr;
+    }
+  }
+
+  .about-prose p {
+    max-inline-size: var(--font-measure);
+    font-size: var(--font-size-1);
+    text-wrap: balance;
+  }
+
+  .about-prose p + p {
+    margin-block-start: var(--space-m);
+  }
+
+  .about-facts {
+    display: grid;
+    gap: var(--space-2xs);
+    list-style: none;
+    padding: 0;
+  }
+
+  .fact {
+    display: flex;
+    gap: var(--space-s);
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-l);
+    padding: var(--space-s);
+  }
+
+  .fact-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: var(--radius-m);
+    background: color-mix(in oklch, var(--brand-primary) 15%, transparent);
+    color: var(--link-color);
+  }
+
+  .fact-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fact-label {
+    color: var(--foreground-color);
+    opacity: 0.7;
+    font-size: var(--font-size--1);
+  }
+
+  .fact-value {
+    font-weight: 600;
+  }
+
+  .fact-meta {
+    opacity: 0.7;
+    font-size: var(--font-size--1);
+  }
+
+  .about-tracks {
+    margin-block-start: var(--space-xl);
+  }
+
+  .tracks-title {
+    display: block;
+    text-align: center;
+    font-size: var(--font-size-3);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .tracks-title::after {
+    content: '';
+    display: block;
+    inline-size: 3.5rem;
+    block-size: 4px;
+    margin: var(--space-3xs) auto 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+  }
+
+  .tracks-intro {
+    max-inline-size: 65ch;
+    margin-block: var(--space-s) var(--space-l);
+    margin-inline: auto;
+    font-size: var(--font-size-1);
+    opacity: 0.9;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .tracks-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-m);
+
+    @media (min-width: 40rem) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .track-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-l);
+    padding: var(--space-l);
+    background: color-mix(in oklch, var(--foreground-color) 3%, transparent);
+  }
+
+  .track-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding-block-end: var(--space-s);
+    border-block-end: 1px solid var(--border-color-subtle);
+  }
+
+  .track-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: var(--radius-m);
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    color: #fff;
+  }
+
+  .track-name {
+    font-size: var(--font-size-1);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .track-count {
+    color: var(--foreground-color);
+    opacity: 0.7;
+    font-size: var(--font-size--1);
+  }
+
+  .track-courses {
+    display: grid;
+    gap: var(--space-2xs);
+    list-style: none;
+    padding: 0;
+  }
+
+  .track-courses li {
+    display: flex;
+    align-items: start;
+    gap: var(--space-2xs);
+  }
+
+  .course-icon {
+    flex-shrink: 0;
+    margin-block-start: 0.2rem;
+    color: var(--link-color);
+  }
+</style>

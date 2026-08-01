@@ -1,0 +1,103 @@
+---
+import Section from '@components/Section.astro'
+import { defaultLang, useTranslations, type Lang } from '@i18n/ui'
+import { experience } from '@data/experience'
+
+const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
+const t = useTranslations(lang)
+---
+
+<Section id="experience" title={t('experience.title')} subtitle={t('experience.subtitle')}>
+  <ol class="timeline">
+    {
+      experience.map((item) => (
+        <li class="timeline-item">
+          <div class="timeline-marker" aria-hidden="true" />
+          <div class="timeline-content">
+            <p class="timeline-period">{item.period[lang]}</p>
+            <h3 class="timeline-role">{item.role[lang]}</h3>
+            <p class="timeline-org">{item.org}</p>
+            <ul class="timeline-bullets">
+              {item.bullets[lang].map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</Section>
+
+<style lang="scss">
+  .timeline {
+    display: grid;
+    gap: var(--space-xl);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-m);
+  }
+
+  .timeline-marker {
+    position: relative;
+    inline-size: 1rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block-start: 0.4rem;
+      inset-inline-start: 0;
+      inline-size: 1rem;
+      block-size: 1rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block-start: 1.6rem;
+      inset-inline-start: 0.45rem;
+      inline-size: 2px;
+      block-size: calc(100% + var(--space-xl) - 1.2rem);
+      background: var(--border-color-subtle);
+    }
+  }
+
+  .timeline-item:last-child .timeline-marker::after {
+    display: none;
+  }
+
+  .timeline-period {
+    color: var(--foreground-color);
+    opacity: 0.7;
+    font-size: var(--font-size--1);
+  }
+
+  .timeline-role {
+    font-size: var(--font-size-1);
+  }
+
+  .timeline-org {
+    margin-block-end: var(--space-2xs);
+    color: var(--link-color);
+    font-weight: 600;
+  }
+
+  .timeline-bullets {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-inline-start: 1.1rem;
+    max-inline-size: var(--font-measure);
+
+    li {
+      list-style: disc;
+    }
+  }
+</style>

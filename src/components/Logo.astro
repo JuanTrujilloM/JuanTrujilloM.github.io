@@ -1,0 +1,42 @@
+---
+import { Link } from 'accessible-astro-components'
+import { Image } from 'astro:assets'
+import themeConfig from '@theme-config'
+import { defaultLang, type Lang } from '@i18n/ui'
+
+/**
+ * Logo Component — links to the current locale's home page.
+ */
+interface Props {
+  loading?: 'eager' | 'lazy'
+}
+
+const { loading = 'eager' }: Props = Astro.props
+
+const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
+const home = lang === defaultLang ? '/' : `/${lang}/`
+---
+
+<Link href={home} class="logo flex items-center gap-2">
+  {
+    themeConfig.logo && (
+      <Image src={themeConfig.logo} alt="" aria-hidden="true" width="47" height="37" loading={loading} />
+    )
+  }
+  <span class="logo-badge" aria-hidden="true">JT</span>
+  <span class="text-sm font-bold sm:text-lg">{themeConfig.name}</span>
+</Link>
+
+<style lang="scss">
+  .logo-badge {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--radius-m);
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    color: #fff;
+    font-weight: 700;
+    font-size: var(--font-size--1);
+  }
+</style>

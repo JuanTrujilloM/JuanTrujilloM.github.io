@@ -1,0 +1,123 @@
+---
+import Section from '@components/Section.astro'
+import { Link } from 'accessible-astro-components'
+import { Icon } from 'astro-icon/components'
+import { defaultLang, useTranslations, type Lang } from '@i18n/ui'
+import { contact } from '@data/site'
+
+const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
+const t = useTranslations(lang)
+
+const channels = [
+  { icon: 'lucide:mail', label: t('contact.email'), value: contact.emailPersonal, href: `mailto:${contact.emailPersonal}`, external: false },
+  { icon: 'lucide:linkedin', label: t('contact.linkedin'), value: 'in/juan-esteban-trujillo-montes', href: contact.linkedin, external: true },
+  { icon: 'lucide:github', label: t('contact.github'), value: 'JuanTrujilloM', href: contact.github, external: true },
+  { icon: 'lucide:phone', label: t('contact.phone'), value: contact.phone, href: `tel:+57${contact.phone.replace(/\s/g, '')}`, external: false },
+]
+---
+
+<Section id="contact" title={t('contact.title')} subtitle={t('contact.subtitle')}>
+  <div class="contact-grid">
+    <ul class="contact-channels">
+      {
+        channels.map((c) => (
+          <li>
+            <Link href={c.href} isExternal={c.external} hideIcon class="channel">
+              <span class="channel-icon" aria-hidden="true">
+                <Icon name={c.icon} size="1.35rem" />
+              </span>
+              <span class="channel-body">
+                <span class="channel-label">{c.label}</span>
+                <span class="channel-value">{c.value}</span>
+              </span>
+            </Link>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="contact-cta">
+      <Link href={`mailto:${contact.emailPersonal}`} isButton type="primary">
+        <Icon aria-hidden="true" name="lucide:send" size="1.2rem" />
+        {t('contact.cta')}
+      </Link>
+    </div>
+  </div>
+</Section>
+
+<style lang="scss">
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: var(--space-xl);
+
+    @media (min-width: 48rem) {
+      grid-template-columns: 1.5fr 1fr;
+    }
+  }
+
+  .contact-channels {
+    display: grid;
+    gap: var(--space-2xs);
+    grid-template-columns: 1fr;
+    list-style: none;
+    padding: 0;
+
+    @media (min-width: 30rem) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .channel {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    height: 100%;
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-l);
+    padding: var(--space-s);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--link-color);
+    }
+  }
+
+  .channel-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: var(--radius-m);
+    background: color-mix(in oklch, var(--brand-primary) 15%, transparent);
+    color: var(--link-color);
+  }
+
+  .channel-body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .channel-label {
+    opacity: 0.7;
+    font-size: var(--font-size--1);
+  }
+
+  .channel-value {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-cta {
+    display: flex;
+    justify-content: flex-start;
+
+    @media (min-width: 48rem) {
+      justify-content: center;
+    }
+  }
+</style>

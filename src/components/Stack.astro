@@ -1,0 +1,64 @@
+---
+import Section from '@components/Section.astro'
+import { defaultLang, useTranslations, type Lang, type UIKey } from '@i18n/ui'
+import { stack } from '@data/site'
+
+const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
+const t = useTranslations(lang)
+---
+
+<Section id="stack" title={t('stack.title')} subtitle={t('stack.subtitle')}>
+  <div class="stack-grid">
+    {
+      stack.map((category) => (
+        <div class="stack-category">
+          <h3 class="stack-label">{t(category.labelKey as UIKey)}</h3>
+          <ul class="stack-items">
+            {category.items.map((item) => (
+              <li class="chip">{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</Section>
+
+<style lang="scss">
+  .stack-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-l);
+
+    @media (min-width: 40rem) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: 64rem) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .stack-label {
+    margin-block-end: var(--space-xs);
+    color: var(--link-color);
+    font-size: var(--font-size-0);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .stack-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+    list-style: none;
+    padding: 0;
+  }
+
+  .chip {
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-m);
+    padding: var(--space-4xs) var(--space-2xs);
+    font-size: var(--font-size--1);
+  }
+</style>
