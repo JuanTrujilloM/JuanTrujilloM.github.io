@@ -9,17 +9,17 @@ import { ui } from '@i18n/ui'
   <section class="notfound">
     <div class="container">
       <p class="notfound-code" aria-hidden="true">404</p>
-      <Heading level="h1">{ui.es['notfound.title']} · {ui.en['notfound.title']}</Heading>
-      <p class="notfound-text">{ui.es['notfound.text']}</p>
+      <Heading level="h1">{ui.en['notfound.title']} · {ui.es['notfound.title']}</Heading>
       <p class="notfound-text">{ui.en['notfound.text']}</p>
+      <p class="notfound-text">{ui.es['notfound.text']}</p>
       <div class="notfound-cta">
         <Link href="/" isButton type="primary">
           <Icon aria-hidden="true" name="lucide:home" size="1.25rem" />
-          {ui.es['notfound.cta']}
-        </Link>
-        <Link href="/en/" isButton type="secondary">
-          <Icon aria-hidden="true" name="lucide:home" size="1.25rem" />
           {ui.en['notfound.cta']}
+        </Link>
+        <Link href="/es/" isButton type="secondary">
+          <Icon aria-hidden="true" name="lucide:home" size="1.25rem" />
+          {ui.es['notfound.cta']}
         </Link>
       </div>
     </div>

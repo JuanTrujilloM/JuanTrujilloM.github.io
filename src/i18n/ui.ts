@@ -1,5 +1,5 @@
 /**
- * i18n dictionary — Spanish (default) and English.
+ * i18n dictionary — English (default) and Spanish.
  *
  * Long-form prose lives here; language-neutral facts (emails, links, tech
  * names) live in `src/data/*`. Content is faithful to `docs/PERFIL.md` and the
@@ -11,7 +11,7 @@ export const languages = {
   en: 'English',
 } as const
 
-export const defaultLang: Lang = 'es'
+export const defaultLang: Lang = 'en'
 export type Lang = keyof typeof languages
 
 export const ui = {
@@ -32,19 +32,20 @@ export const ui = {
     'nav.close': 'Cerrar',
     'nav.github.aria': 'Ir a mi perfil de GitHub, se abre en una pestaña nueva',
 
-    'hero.role': 'Ingeniero de Sistemas en formación · Full Stack, Datos, IA y Ciberseguridad',
-    'hero.headline.pre': 'Construyo',
-    'hero.headline.grad': 'software',
-    'hero.headline.post': 'con datos e IA.',
+    'hero.role.line1': 'Ingeniero de Sistemas en formación',
+    'hero.role.line2': 'Desarrollo de Software · Ingeniería de Datos · IA · Ciberseguridad',
+    'hero.headline.pre': 'Trabajo con',
+    'hero.headline.grad': 'datos e IA',
+    'hero.headline.post': 'para construir software.',
     'hero.tagline':
-      'Estudiante de Ingeniería de Sistemas en EAFIT con experiencia en desarrollo de software, datos e IA. Me enfoco en soluciones tecnológicas de impacto real.',
+      'Me enfoco en ingeniería de datos e inteligencia artificial: construyo sistemas que convierten datos en decisiones. Complemento ese trabajo con desarrollo de software y una formación en Ingeniería de Sistemas en la Universidad EAFIT.',
     'hero.cta.projects': 'Ver proyectos',
     'hero.cta.contact': 'Contacto',
     'hero.available': 'Disponible para prácticas y oportunidades',
 
     'about.title': 'Sobre mí',
     'about.p1':
-      'Estudiante de Ingeniería de Sistemas en la Universidad EAFIT con experiencia en desarrollo de aplicaciones web y análisis de datos. Interesado en desarrollo de software, ciberseguridad, ciencia de datos e inteligencia artificial.',
+      'Mi enfoque está en la ingeniería de datos y la inteligencia artificial, con base en el desarrollo de software y el análisis de datos. Soy estudiante de Ingeniería de Sistemas en la Universidad EAFIT.',
     'about.p2':
       'Destaco por mi aprendizaje autónomo, pensamiento analítico y trabajo colaborativo, con enfoque en soluciones tecnológicas de impacto real.',
     'about.education.label': 'Formación',
@@ -62,8 +63,7 @@ export const ui = {
     'about.tracks.courses': 'materias',
 
     'projects.title': 'Proyectos destacados',
-    'projects.subtitle':
-      'Una selección de proyectos que muestran mi trabajo full-stack, de backend y de datos/IA.',
+    'projects.subtitle': 'Una selección de proyectos representativos de mi trabajo.',
     'projects.problem': 'Problema',
     'projects.role': 'Mi rol',
     'projects.decisions': 'Decisiones técnicas',
@@ -97,11 +97,6 @@ export const ui = {
     'contact.phone': 'Teléfono',
     'contact.cta': 'Enviar correo',
 
-    'footer.built':
-      'Construido con Astro y Tailwind CSS sobre la plantilla accessible-astro-starter (MIT).',
-    'footer.rights': 'Todos los derechos reservados.',
-    'footer.top': 'Volver arriba',
-
     'notfound.title': 'Página no encontrada',
     'notfound.text': 'La página que buscas no existe o fue movida.',
     'notfound.cta': 'Volver al inicio',
@@ -123,19 +118,20 @@ export const ui = {
     'nav.close': 'Close',
     'nav.github.aria': 'Go to my GitHub profile, opens in a new tab',
 
-    'hero.role': 'Systems Engineering student · Full Stack, Data, AI & Cybersecurity',
-    'hero.headline.pre': 'I build',
-    'hero.headline.grad': 'software',
-    'hero.headline.post': 'with data & AI.',
+    'hero.role.line1': 'Systems Engineering student',
+    'hero.role.line2': 'Software Development · Data Engineering · AI · Cybersecurity',
+    'hero.headline.pre': 'I work with',
+    'hero.headline.grad': 'data & AI',
+    'hero.headline.post': 'to build software.',
     'hero.tagline':
-      'Systems Engineering student at EAFIT with experience in software development, data and AI. I focus on technology solutions with real-world impact.',
+      'My focus is data engineering and artificial intelligence: I build systems that turn data into decisions. I complement that with software development and a Systems Engineering background at Universidad EAFIT.',
     'hero.cta.projects': 'View projects',
     'hero.cta.contact': 'Contact',
     'hero.available': 'Open to internships and opportunities',
 
     'about.title': 'About me',
     'about.p1':
-      'Systems Engineering student at Universidad EAFIT with experience in web application development and data analysis. Interested in software development, cybersecurity, data science and artificial intelligence.',
+      'My focus is data engineering and artificial intelligence, grounded in software development and data analysis. I am a Systems Engineering student at Universidad EAFIT.',
     'about.p2':
       'I stand out for my self-directed learning, analytical thinking and collaborative work, with a focus on technology solutions that have real impact.',
     'about.education.label': 'Education',
@@ -153,8 +149,7 @@ export const ui = {
     'about.tracks.courses': 'courses',
 
     'projects.title': 'Featured projects',
-    'projects.subtitle':
-      'A selection of projects showcasing my full-stack, backend and data/AI work.',
+    'projects.subtitle': 'A selection of projects that represent my work.',
     'projects.problem': 'Problem',
     'projects.role': 'My role',
     'projects.decisions': 'Technical decisions',
@@ -187,11 +182,6 @@ export const ui = {
     'contact.github': 'GitHub',
     'contact.phone': 'Phone',
     'contact.cta': 'Send an email',
-
-    'footer.built':
-      'Built with Astro and Tailwind CSS on top of the accessible-astro-starter template (MIT).',
-    'footer.rights': 'All rights reserved.',
-    'footer.top': 'Back to top',
 
     'notfound.title': 'Page not found',
     'notfound.text': 'The page you are looking for does not exist or was moved.',

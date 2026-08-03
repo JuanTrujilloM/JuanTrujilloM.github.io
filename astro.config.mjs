@@ -37,11 +37,11 @@ export default defineConfig({
   compressHTML: true,
   // GitHub Pages user site — served at the domain root.
   site: 'https://juantrujillom.github.io',
-  // Bilingual ES/EN. Spanish is the default and lives at the root (`/`),
-  // English is served under `/en/`.
+  // Bilingual ES/EN. English is the default and lives at the root (`/`),
+  // Spanish is served under `/es/`.
   i18n: {
     locales: ['es', 'en'],
-    defaultLocale: 'es',
+    defaultLocale: 'en',
     routing: {
       prefixDefaultLocale: false,
     },
