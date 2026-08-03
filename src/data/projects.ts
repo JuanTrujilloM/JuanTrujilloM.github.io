@@ -20,6 +20,8 @@ export type Project = {
   team?: boolean
   private?: boolean
   featured?: boolean
+  /** When true, the card keeps its slot in the grid but hides the name and all details. */
+  redacted?: boolean
 }
 
 export const projects: Project[] = [
@@ -65,6 +67,7 @@ export const projects: Project[] = [
     name: 'TheConnection',
     featured: true,
     team: true,
+    redacted: true,
     tagline: {
       es: 'App de citas con emparejamiento curado por IA para estudiantes universitarios.',
       en: 'Dating app with AI-curated matches for university students.',

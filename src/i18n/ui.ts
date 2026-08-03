@@ -74,6 +74,8 @@ export const ui = {
     'projects.badge.team': 'Proyecto de equipo',
     'projects.badge.private': 'Repositorio privado',
     'projects.badge.featured': 'Destacado',
+    'projects.redacted.title': 'Proyecto confidencial',
+    'projects.redacted.text': 'Los detalles de este proyecto no son públicos por ahora.',
 
     'stack.title': 'Stack técnico',
     'stack.subtitle': 'Tecnologías y herramientas con las que trabajo.',
@@ -160,6 +162,8 @@ export const ui = {
     'projects.badge.team': 'Team project',
     'projects.badge.private': 'Private repository',
     'projects.badge.featured': 'Featured',
+    'projects.redacted.title': 'Confidential project',
+    'projects.redacted.text': "This project's details aren't public right now.",
 
     'stack.title': 'Tech stack',
     'stack.subtitle': 'Technologies and tools I work with.',
