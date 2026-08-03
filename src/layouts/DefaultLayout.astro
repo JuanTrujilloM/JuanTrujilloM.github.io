@@ -4,7 +4,6 @@ import '../assets/scss/index.scss'
 import themeConfig from '@theme-config'
 import { SEO } from 'astro-seo'
 import Header from '@components/Header.astro'
-import Footer from '@components/Footer.astro'
 import { ClientRouter } from 'astro:transitions'
 import { defaultLang, useTranslations, type Lang } from '@i18n/ui'
 import type { ImageMetadata } from 'astro'
@@ -99,28 +98,11 @@ const imageUrl = imagePath ? new URL(imagePath, Astro.site).href : undefined
     <main id="main-content" transition:animate="fade">
       <slot />
     </main>
-    <Footer />
     <style lang="scss" is:global>
       @use 'scss/base/mixins' as *;
 
-      // sticky footer on low content pages
-      html,
       body {
-        height: 100%;
-      }
-
-      body {
-        display: flex;
-        flex-direction: column;
         overflow-x: clip;
-
-        main {
-          flex: 1 0 auto;
-        }
-
-        footer {
-          flex-shrink: 0;
-        }
       }
 
       pre {
