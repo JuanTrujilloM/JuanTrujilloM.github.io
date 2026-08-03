@@ -1,8 +1,10 @@
 ---
 import { Link } from 'accessible-astro-components'
 import { Icon } from 'astro-icon/components'
+import { Image } from 'astro:assets'
 import { defaultLang, useTranslations, type Lang } from '@i18n/ui'
 import { socials, contact } from '@data/site'
+import portrait from '@assets/img/juan-esteban-full.jpg'
 
 /**
  * Hero — name, role, value proposition and primary calls to action.
@@ -13,48 +15,59 @@ const base = lang === defaultLang ? '/' : `/${lang}/`
 ---
 
 <section id="top" class="hero">
-  <div class="container">
-    <div class="hero-grid">
-      <div class="hero-content">
-        <p class="hero-eyebrow">{t('hero.role')}</p>
-        <h1 class="hero-title">
-          {t('hero.headline.pre')}{' '}
-          <span class="text-gradient">{t('hero.headline.grad')}</span>{' '}
-          {t('hero.headline.post')}
-        </h1>
-        <p class="hero-tagline">{t('hero.tagline')}</p>
+  <div class="hero-grid">
+    <div class="hero-content">
+      <p class="hero-eyebrow">
+        <span class="hero-eyebrow-line">{t('hero.role.line1')}</span>
+        <span class="hero-eyebrow-line">{t('hero.role.line2')}</span>
+      </p>
+      <h1 class="hero-title">
+        {t('hero.headline.pre')}{' '}
+        <span class="text-gradient">{t('hero.headline.grad')}</span>{' '}
+        {t('hero.headline.post')}
+      </h1>
+      <p class="hero-tagline">{t('hero.tagline')}</p>
 
-        <div class="hero-cta">
-          <Link href={`${base}#projects`} isButton type="primary">
-            <Icon aria-hidden="true" name="lucide:folder-git-2" size="1.25rem" />
-            {t('hero.cta.projects')}
-          </Link>
-          <Link href={`${base}#contact`} isButton type="secondary">
-            <Icon aria-hidden="true" name="lucide:mail" size="1.25rem" />
-            {t('hero.cta.contact')}
-          </Link>
-        </div>
-
-        <ul class="hero-socials" aria-label={contact.name}>
-          {
-            socials.map((s) => (
-              <li>
-                <Link href={s.href} isExternal={!s.href.startsWith('mailto:')} hideIcon aria-label={s.label}>
-                  <Icon aria-hidden="true" name={s.icon} size="1.5rem" />
-                </Link>
-              </li>
-            ))
-          }
-        </ul>
-
-        <p class="hero-available">
-          <span class="dot" aria-hidden="true"></span>
-          {t('hero.available')}
-        </p>
+      <div class="hero-cta">
+        <Link href={`${base}#projects`} isButton type="primary">
+          <Icon aria-hidden="true" name="lucide:folder-git-2" size="1.25rem" />
+          {t('hero.cta.projects')}
+        </Link>
+        <Link href={`${base}#contact`} isButton type="secondary">
+          <Icon aria-hidden="true" name="lucide:mail" size="1.25rem" />
+          {t('hero.cta.contact')}
+        </Link>
       </div>
 
-      <div class="hero-visual" aria-hidden="true">
-        <div class="hero-badge">JT</div>
+      <ul class="hero-socials" aria-label={contact.name}>
+        {
+          socials.map((s) => (
+            <li>
+              <Link href={s.href} isExternal={!s.href.startsWith('mailto:')} hideIcon aria-label={s.label}>
+                <Icon aria-hidden="true" name={s.icon} size="1.5rem" />
+              </Link>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="hero-available">
+        <span class="dot" aria-hidden="true"></span>
+        {t('hero.available')}
+      </p>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-photo-frame">
+        <Image
+          class="hero-photo"
+          src={portrait}
+          alt={contact.name}
+          width={960}
+          height={1550}
+          loading="eager"
+          fetchpriority="high"
+        />
       </div>
     </div>
   </div>
@@ -62,18 +75,30 @@ const base = lang === defaultLang ? '/' : `/${lang}/`
 
 <style lang="scss">
   .hero {
-    padding-block: var(--space-2xl) var(--space-xl);
+    overflow: clip;
   }
 
   .hero-grid {
     display: grid;
     grid-template-columns: 1fr;
     align-items: center;
-    gap: var(--space-xl);
+    margin-inline: auto;
+    max-inline-size: var(--grid-max-width);
 
     @media (min-width: 60rem) {
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+      min-block-size: min(38rem, 78vh);
     }
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-inline-size: 0;
+    padding-block: var(--space-2xl) var(--space-xl);
+    padding-inline-start: var(--grid-gutter);
+    padding-inline-end: var(--space-xl);
   }
 
   .hero-eyebrow {
@@ -81,6 +106,10 @@ const base = lang === defaultLang ? '/' : `/${lang}/`
     color: var(--link-color);
     font-weight: 600;
     font-size: var(--font-size-1);
+  }
+
+  .hero-eyebrow-line {
+    display: block;
   }
 
   .hero-title {
@@ -142,22 +171,55 @@ const base = lang === defaultLang ? '/' : `/${lang}/`
     display: none;
 
     @media (min-width: 60rem) {
-      display: grid;
-      place-items: center;
+      display: flex;
+      justify-content: center;
+      /* keeps the frame from ever touching the hero section's closing edge */
+      padding-block: var(--space-l);
     }
   }
 
-  .hero-badge {
-    display: grid;
-    place-items: center;
-    inline-size: min(20rem, 100%);
-    aspect-ratio: 1;
-    border-radius: var(--radius-h);
-    background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
-    color: #fff;
-    font-size: 8rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    box-shadow: var(--elevation-4);
+  // Frame matches the photo's true aspect ratio exactly, so `object-fit: cover`
+  // shows 100% of the photo with zero cropping and needs no fill color behind it.
+  // Kept flat and square-cornered (no shadow, no radius) for a sober, technical read.
+  .hero-photo-frame {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 22rem;
+    aspect-ratio: 3717 / 6000;
+    border: 1.5px solid var(--border-color-subtle);
+  }
+
+  .hero-photo {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  // Corner brackets — a restrained nod to blueprint/viewfinder marks on two
+  // opposite corners, instead of a decorative color panel.
+  .hero-photo-frame::before,
+  .hero-photo-frame::after {
+    content: '';
+    position: absolute;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    pointer-events: none;
+  }
+
+  .hero-photo-frame::before {
+    inset-block-start: -0.5rem;
+    inset-inline-start: -0.5rem;
+    border-block-start: 2px solid var(--foreground-color);
+    border-inline-start: 2px solid var(--foreground-color);
+  }
+
+  .hero-photo-frame::after {
+    inset-block-end: -0.5rem;
+    inset-inline-end: -0.5rem;
+    border-block-end: 2px solid var(--foreground-color);
+    border-inline-end: 2px solid var(--foreground-color);
   }
 </style>
