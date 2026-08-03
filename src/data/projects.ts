@@ -57,7 +57,7 @@ export const projects: Project[] = [
     stack: ['Laravel 12', 'PHP 8.2', 'MySQL', 'Bootstrap 5', 'SCSS', 'Docker', 'GitHub Actions'],
     links: [
       { type: 'repo', href: 'https://github.com/JuanTrujilloM/astro-tech-store' },
-      { type: 'demo', href: 'http://astro-tech-store.duckdns.org' },
+      { type: 'demo', href: 'https://astro-tech-store.onrender.com' },
     ],
   },
   {
@@ -128,7 +128,10 @@ export const projects: Project[] = [
       ],
     },
     stack: ['C', 'Python', 'Java', 'Spring Boot', 'WebSocket', 'TCP Sockets', 'Docker'],
-    links: [{ type: 'repo', href: 'https://github.com/JuanTrujilloM/iot-monitoring-system' }],
+    links: [
+      { type: 'repo', href: 'https://github.com/JuanTrujilloM/iot-monitoring-system' },
+      { type: 'demo', href: 'https://iot-monitoring-system-lnqm.onrender.com' },
+    ],
   },
   {
     slug: 'startup-success-llm',
@@ -164,6 +167,7 @@ export const projects: Project[] = [
     stack: ['Python', 'XGBoost', 'SHAP', 'scikit-learn', 'Streamlit', 'Groq / Llama-3.1', 'pandas'],
     links: [
       { type: 'repo', href: 'https://github.com/JuanTrujilloM/startup-success-llm' },
+      { type: 'demo', href: 'https://startuplens-success-llm.streamlit.app' },
       { type: 'video', href: 'https://drive.google.com/file/d/1M2IBgvLNv2Kt8kTV9EgoKDL8IiRVX55Z/view' },
     ],
   },
@@ -232,7 +236,10 @@ export const projects: Project[] = [
       ],
     },
     stack: ['C++', 'Concurrencia', 'Huffman / LZW / RLE', 'AES-128', 'Make'],
-    links: [{ type: 'repo', href: 'https://github.com/JuanTrujilloM/FileUtility-GSEA' }],
+    links: [
+      { type: 'repo', href: 'https://github.com/JuanTrujilloM/FileUtility-GSEA' },
+      { type: 'demo', href: 'https://fileutility-gsea.onrender.com' },
+    ],
   },
   {
     slug: 'labsoft-mobility',
