@@ -24,14 +24,10 @@ export const experience: Experience[] = [
       es: [
         'Desarrollo de un chatbot de atención en Talento Humano ("Forja Talento") con Botpress, desplegado vía widget web y código QR, con un menú de 8 opciones de autoservicio para colaboradores.',
         'Diseño e implementación de una aplicación en AppSheet para la gestión de registros de capacitación, con tablas relacionales y un dashboard de seguimiento con 4 gráficos.',
-        'Exploración y digitalización de documentos internos de RRHH (reglamento interno de trabajo) mediante plataformas no-code.',
-        'Apoyo en proyectos de digitalización y optimización de procesos del área de Talento Humano.',
       ],
       en: [
         'Built an HR support chatbot ("Forja Talento") with Botpress, deployed via a web widget and QR code, with an 8-option self-service menu for employees.',
         'Designed and implemented an AppSheet application to manage training records, with relational tables and a tracking dashboard with 4 charts.',
-        'Explored and digitized internal HR documents (internal work regulations) using no-code platforms.',
-        'Supported digitalization and process-optimization projects within the HR area.',
       ],
     },
   },
