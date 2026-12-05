@@ -12,7 +12,6 @@ const channels = [
   { icon: 'lucide:mail', label: t('contact.email'), value: contact.emailPersonal, href: `mailto:${contact.emailPersonal}`, external: false },
   { icon: 'lucide:linkedin', label: t('contact.linkedin'), value: 'in/juan-esteban-trujillo-montes', href: contact.linkedin, external: true },
   { icon: 'lucide:github', label: t('contact.github'), value: 'JuanTrujilloM', href: contact.github, external: true },
-  { icon: 'lucide:phone', label: t('contact.phone'), value: contact.phone, href: `tel:+57${contact.phone.replace(/\s/g, '')}`, external: false },
 ]
 ---
 
@@ -66,6 +65,13 @@ const channels = [
 
     @media (min-width: 30rem) {
       grid-template-columns: repeat(2, 1fr);
+
+      // An odd last channel spans both columns and sits centered at one column's width.
+      li:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        justify-self: center;
+        inline-size: calc((100% - var(--space-2xs)) / 2);
+      }
     }
   }
 
@@ -77,6 +83,7 @@ const channels = [
     border: 1px solid var(--border-color-subtle);
     border-radius: var(--radius-l);
     padding: var(--space-s);
+    background: var(--card-background);
     text-decoration: none;
 
     &:hover,

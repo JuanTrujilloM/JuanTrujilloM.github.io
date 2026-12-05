@@ -36,6 +36,12 @@
   // color scheme
   --foreground-color: light-dark(var(--color-neutral-800), var(--color-neutral-100));
   --background-color: light-dark(var(--color-neutral-100), var(--color-neutral-900));
+  // card surface: mostly page color so the particle background only shows faintly through
+  --card-background: color-mix(
+    in oklch,
+    var(--foreground-color) 3%,
+    color-mix(in oklch, var(--background-color) 70%, transparent)
+  );
   --icon-color: light-dark(var(--color-neutral-800), var(--color-neutral-100));
   --link-color: light-dark(var(--color-primary-400), var(--color-secondary-100));
   --link-hover-color: light-dark(var(--color-primary-300), var(--color-secondary-200));

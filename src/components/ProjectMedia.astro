@@ -1,0 +1,839 @@
+---
+import { Icon } from 'astro-icon/components'
+import { useTranslations, type Lang } from '@i18n/ui'
+import type { Project } from '@data/projects'
+
+/**
+ * The 16:9 frame every project has. With demo media it is a small viewer: the
+ * video (or still), a control bar, thumbnails of the gallery and an enlarged
+ * view. While there is no media it is a generated cover (icon and path), so all
+ * rows look alike.
+ */
+interface Props {
+  project: Project
+  lang: Lang
+}
+
+const { project, lang } = Astro.props
+const t = useTranslations(lang)
+const media = project.media
+const name = typeof project.name === 'string' ? project.name : project.name[lang]
+const shots = media?.shots ?? []
+const thumb = (src: string) => src.replace(/\.webp$/, '.thumb.webp')
+
+// The first item is the video (or the main image); the gallery follows it.
+const items = media?.image
+  ? [
+      {
+        src: media.image,
+        caption: media.video ? t('projects.media.video') : media.alt[lang],
+        video: Boolean(media.video),
+      },
+      ...shots.map((s) => ({ src: s.src, caption: s.alt[lang], video: false })),
+    ]
+  : []
+---
+
+{
+  media && (media.video || shots.length > 0) ? (
+    <project-media data-play={t('projects.media.play')} data-pause={t('projects.media.pause')}>
+      <div class="viewer">
+        <div class="viewer-top">
+          <p class="viewer-title">{name}</p>
+          <button
+            type="button"
+            class="ctl"
+            data-fullscreen
+            aria-label={t('projects.media.fullscreen')}
+            title={t('projects.media.fullscreen')}
+          >
+            <Icon aria-hidden="true" name="lucide:maximize" size="1.1rem" />
+          </button>
+          <button
+            type="button"
+            class="ctl"
+            data-close
+            aria-label={t('projects.media.close')}
+            title={t('projects.media.close')}
+          >
+            <Icon aria-hidden="true" name="lucide:x" size="1.2rem" />
+          </button>
+        </div>
+
+        <div class="media">
+          {media.video && (
+            /* Silent screen recording: there is no speech to caption. */
+            <video
+              src={media.video}
+              poster={media.image}
+              aria-label={media.alt[lang]}
+              muted
+              loop
+              playsinline
+              preload="none"
+            />
+          )}
+          <img
+            class="still"
+            src={media.video ? undefined : media.image}
+            alt={media.video ? '' : media.alt[lang]}
+            loading="lazy"
+            decoding="async"
+            hidden={Boolean(media.video)}
+          />
+        </div>
+
+        <div class="bar">
+          {media.video && (
+            <div class="controls" data-video-controls>
+              <button type="button" class="ctl ctl-play" data-toggle aria-label={t('projects.media.play')}>
+                <Icon class="icon-play" aria-hidden="true" name="lucide:play" size="1.1rem" />
+                <Icon class="icon-pause" aria-hidden="true" name="lucide:pause" size="1.1rem" />
+              </button>
+              <button
+                type="button"
+                class="ctl ctl-skip"
+                data-skip="-5"
+                aria-label={t('projects.media.back')}
+                title={t('projects.media.back')}
+              >
+                <Icon aria-hidden="true" name="lucide:rotate-ccw" size="1rem" />
+                <span aria-hidden="true">5</span>
+              </button>
+              <button
+                type="button"
+                class="ctl ctl-skip"
+                data-skip="5"
+                aria-label={t('projects.media.forward')}
+                title={t('projects.media.forward')}
+              >
+                <span aria-hidden="true">5</span>
+                <Icon aria-hidden="true" name="lucide:rotate-cw" size="1rem" />
+              </button>
+              <input
+                class="seek"
+                type="range"
+                min="0"
+                max="1000"
+                step="1"
+                value="0"
+                aria-label={t('projects.media.seek')}
+              />
+              <span class="time">0:00</span>
+              <button
+                type="button"
+                class="ctl ctl-speed"
+                data-speed
+                aria-label={`${t('projects.media.speed')}: 1×`}
+                data-label={t('projects.media.speed')}
+                title={t('projects.media.speed')}
+              >
+                1×
+              </button>
+            </div>
+          )}
+          <div class="controls" data-still-controls hidden={Boolean(media.video)}>
+            <button
+              type="button"
+              class="ctl"
+              data-step="-1"
+              aria-label={t('projects.media.prev')}
+              title={t('projects.media.prev')}
+            >
+              <Icon aria-hidden="true" name="lucide:chevron-left" size="1.2rem" />
+            </button>
+            <p class="caption" aria-live="polite">
+              {media.video ? '' : items[0]?.caption}
+            </p>
+            <button
+              type="button"
+              class="ctl"
+              data-step="1"
+              aria-label={t('projects.media.next')}
+              title={t('projects.media.next')}
+            >
+              <Icon aria-hidden="true" name="lucide:chevron-right" size="1.2rem" />
+            </button>
+          </div>
+          <button
+            type="button"
+            class="ctl ctl-expand"
+            data-expand
+            aria-label={`${t('projects.media.expand')}: ${name}`}
+            title={t('projects.media.expand')}
+          >
+            <Icon aria-hidden="true" name="lucide:maximize-2" size="1.1rem" />
+          </button>
+        </div>
+
+        {items.length > 1 && (
+          <ul class="thumbs" aria-label={`${t('projects.media.gallery')}: ${name}`}>
+            {items.map((item, i) => (
+              <li>
+                <button
+                  type="button"
+                  class="thumb"
+                  data-src={item.src}
+                  data-caption={item.caption}
+                  data-video={item.video ? '' : undefined}
+                  aria-label={item.caption}
+                  aria-current={i === 0 ? 'true' : 'false'}
+                  title={item.caption}
+                >
+                  <img src={thumb(item.src)} alt="" width="320" height="180" loading="lazy" decoding="async" />
+                  {item.video && (
+                    <span class="thumb-play" aria-hidden="true">
+                      <Icon name="lucide:play" size="0.9rem" />
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <dialog class="viewer-dialog" aria-label={name} />
+    </project-media>
+  ) : media?.image ? (
+    <div class="media">
+      <img src={media.image} alt={media.alt[lang]} loading="lazy" decoding="async" />
+    </div>
+  ) : (
+    <div class="media">
+      <div class="cover" aria-hidden="true">
+        <span class="cover-icon">
+          <Icon name={project.icon} size="2rem" />
+        </span>
+        <span class="cover-path">~/{project.slug}</span>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  /**
+   * Drives one project viewer. A demo video loops only while it is on screen;
+   * with reduced motion nothing autoplays, the controls still play it on request.
+   * A custom element, so it sets itself up again after view transitions and
+   * island re-renders. Enlarging moves the same viewer into a modal dialog, so
+   * the video keeps its position and there is a single set of controls.
+   */
+  const SPEEDS = [1, 1.5, 2, 0.5]
+  const EXPANDED = 'projectmedia:expanded'
+
+  const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
+
+  class ProjectMediaViewer extends HTMLElement {
+    #abort?: AbortController
+    #observer?: IntersectionObserver
+
+    connectedCallback() {
+      const viewer = this.querySelector<HTMLElement>('.viewer')
+      const dialog = this.querySelector('dialog')
+      if (!viewer || !dialog) return
+
+      const find = <T extends Element = HTMLElement>(selector: string) => viewer.querySelector<T>(selector)
+      const video = find<HTMLVideoElement>('video')
+      const still = find<HTMLImageElement>('.still')!
+      const videoControls = find('[data-video-controls]')
+      const stillControls = find('[data-still-controls]')!
+      const caption = find('.caption')!
+      const toggle = find<HTMLButtonElement>('[data-toggle]')
+      const seek = find<HTMLInputElement>('.seek')
+      const time = find('.time')
+      const speed = find<HTMLButtonElement>('[data-speed]')
+      const expand = find<HTMLButtonElement>('[data-expand]')!
+      const close = find<HTMLButtonElement>('[data-close]')!
+      const fullscreen = find<HTMLButtonElement>('[data-fullscreen]')!
+      const thumbs = Array.from(viewer.querySelectorAll<HTMLButtonElement>('.thumb'))
+
+      this.#abort = new AbortController()
+      const { signal } = this.#abort
+      const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const reduced = () => query.matches || document.documentElement.classList.contains('reduce-motion')
+
+      let index = 0
+      let visible = false
+      let blocked = false // Another project is enlarged.
+      let choice: 'play' | 'pause' | undefined
+      let pending: number | undefined // Slider position asked for before the video had a duration.
+
+      const onVideo = () => Boolean(video) && index === 0
+
+      const sync = () => {
+        if (!video) return
+        video.muted = true
+        const wanted = choice ? choice === 'play' : !reduced()
+        if (wanted && onVideo() && (dialog.open || (visible && !blocked))) video.play().catch(() => {})
+        else video.pause()
+      }
+
+      const label = () => {
+        if (!video || !toggle) return
+        viewer.toggleAttribute('data-playing', !video.paused)
+        toggle.setAttribute('aria-label', (video.paused ? this.dataset.play : this.dataset.pause) ?? '')
+      }
+
+      const paint = () => {
+        if (!video || !seek || !time) return
+        const { currentTime, duration } = video
+        const known = Number.isFinite(duration) && duration > 0
+        const fraction = known ? currentTime / duration : (pending ?? 0)
+        seek.value = String(Math.round(fraction * 1000))
+        seek.style.setProperty('--progress', `${fraction * 100}%`)
+        time.textContent = known ? `${clock(currentTime)} / ${clock(duration)}` : clock(currentTime)
+        seek.setAttribute('aria-valuetext', time.textContent)
+      }
+
+      // Nothing is downloaded until it is needed; seeking needs the metadata.
+      const load = () => {
+        if (!video || video.preload !== 'none' || !video.paused || video.readyState > 0) return
+        video.preload = 'auto'
+        video.load()
+      }
+
+      const select = (next: number) => {
+        if (thumbs.length === 0) return
+        index = (next + thumbs.length) % thumbs.length
+        const item = thumbs[index]
+        thumbs.forEach((t, i) => t.setAttribute('aria-current', String(i === index)))
+        const showVideo = onVideo()
+        if (video) video.hidden = !showVideo
+        if (videoControls) videoControls.hidden = !showVideo
+        still.hidden = showVideo
+        stillControls.hidden = showVideo
+        if (!showVideo) {
+          still.src = item.dataset.src!
+          still.alt = item.dataset.caption!
+          caption.textContent = item.dataset.caption!
+        }
+        sync()
+      }
+
+      const open = () => {
+        if (dialog.open) return
+        // Holds the row's height, so the page does not move behind the dialog.
+        this.style.minBlockSize = `${this.offsetHeight}px`
+        dialog.append(viewer)
+        dialog.showModal()
+        fullscreen.hidden = !document.fullscreenEnabled
+        document.dispatchEvent(new CustomEvent(EXPANDED, { detail: this }))
+        sync()
+        close.focus()
+      }
+
+      dialog.addEventListener(
+        'close',
+        () => {
+          if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+          this.insertBefore(viewer, dialog)
+          this.style.minBlockSize = ''
+          document.dispatchEvent(new CustomEvent(EXPANDED, { detail: null }))
+          sync()
+          expand.focus({ preventScroll: true })
+        },
+        { signal },
+      )
+
+      // One delegated listener on the viewer: it travels with it into the dialog.
+      viewer.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target as Element
+          const button = target.closest('button')
+          if (target === still) return open()
+          if (target === video || button === toggle) {
+            if (!video) return
+            choice = video.paused ? 'play' : 'pause'
+            visible = true // Clicked, so it is on screen even if under the autoplay threshold.
+            return sync()
+          }
+          if (!button) return
+          if (button === expand) open()
+          else if (button === close) dialog.close()
+          else if (button === fullscreen) {
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+            else viewer.requestFullscreen().catch(() => {})
+          } else if (button.classList.contains('thumb')) select(thumbs.indexOf(button))
+          else if (button.dataset.step) select(index + Number(button.dataset.step))
+          else if (button.dataset.skip && video) {
+            load()
+            const end = Number.isFinite(video.duration) ? video.duration - 0.1 : Infinity
+            video.currentTime = Math.min(end, Math.max(0, video.currentTime + Number(button.dataset.skip)))
+            paint()
+          } else if (button === speed && video) {
+            const rate = SPEEDS[(SPEEDS.indexOf(video.playbackRate) + 1) % SPEEDS.length]
+            video.defaultPlaybackRate = rate
+            video.playbackRate = rate
+            speed.textContent = `${rate}×`
+            speed.setAttribute('aria-label', `${speed.dataset.label}: ${rate}×`)
+          }
+        },
+        { signal },
+      )
+
+      seek?.addEventListener(
+        'input',
+        () => {
+          if (!video) return
+          const fraction = Number(seek.value) / 1000
+          if (Number.isFinite(video.duration))
+            video.currentTime = Math.min(video.duration - 0.1, fraction * video.duration)
+          else {
+            pending = fraction
+            load()
+          }
+          paint()
+        },
+        { signal },
+      )
+
+      video?.addEventListener(
+        'loadedmetadata',
+        () => {
+          if (pending !== undefined) video.currentTime = pending * video.duration
+          pending = undefined
+          paint()
+        },
+        { signal },
+      )
+      for (const type of ['timeupdate', 'seeked', 'durationchange']) video?.addEventListener(type, paint, { signal })
+      video?.addEventListener('play', label, { signal })
+      video?.addEventListener('pause', label, { signal })
+
+      // Clicking the dimmed area around the viewer closes it.
+      dialog.addEventListener('click', (event) => event.target === dialog && dialog.close(), { signal })
+      dialog.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.target === seek || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
+          event.preventDefault()
+          select(index + (event.key === 'ArrowLeft' ? -1 : 1))
+        },
+        { signal },
+      )
+
+      this.#observer = new IntersectionObserver(
+        ([entry]) => {
+          visible = entry.isIntersecting
+          sync()
+        },
+        { threshold: 0.4 },
+      )
+      this.#observer.observe(this)
+      document.addEventListener(
+        EXPANDED,
+        (event) => {
+          const other = (event as CustomEvent).detail
+          blocked = Boolean(other) && other !== this
+          sync()
+        },
+        { signal },
+      )
+      query.addEventListener('change', sync, { signal })
+      document.addEventListener('reducemotion:change', sync, { signal })
+    }
+
+    disconnectedCallback() {
+      this.#abort?.abort()
+      this.#observer?.disconnect()
+    }
+  }
+
+  if (!customElements.get('project-media')) customElements.define('project-media', ProjectMediaViewer)
+</script>
+
+<style lang="scss">
+  project-media {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .media {
+    position: relative;
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-l);
+    background: var(--card-background);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  video,
+  .media img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  video,
+  .still {
+    cursor: pointer;
+  }
+
+  video[hidden],
+  .still[hidden],
+  .controls[hidden],
+  .ctl[hidden] {
+    display: none;
+  }
+
+  .viewer-top {
+    display: none;
+  }
+
+  .bar {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-3xs);
+    container-type: inline-size;
+    margin-block-start: var(--space-2xs);
+  }
+
+  .controls {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+  }
+
+  .ctl {
+    display: inline-flex;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    gap: 0.1rem;
+    cursor: pointer;
+    margin: 0;
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-m);
+    background: var(--card-background);
+    padding: 0 0.5rem;
+    min-inline-size: 2.5rem;
+    block-size: 2.5rem;
+    color: var(--foreground-color);
+    font-weight: 600;
+    font-size: var(--font-size--2);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+
+    &:hover {
+      border-color: var(--link-color);
+      color: var(--link-color);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--outline-color);
+      outline-offset: 2px;
+    }
+  }
+
+  .ctl-play :global(.icon-pause),
+  .viewer[data-playing] .ctl-play :global(.icon-play) {
+    display: none;
+  }
+
+  .viewer[data-playing] .ctl-play :global(.icon-pause) {
+    display: block;
+  }
+
+  .seek {
+    flex: 1;
+    appearance: none;
+    cursor: pointer;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    min-inline-size: 4rem;
+    block-size: 2.5rem;
+
+    &::-webkit-slider-runnable-track {
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        var(--link-color) var(--progress, 0%),
+        var(--border-color-subtle) var(--progress, 0%)
+      );
+      block-size: 0.35rem;
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      margin-block-start: -0.275rem;
+      border: 0;
+      border-radius: 50%;
+      background: var(--link-color);
+      inline-size: 0.9rem;
+      block-size: 0.9rem;
+    }
+
+    &::-moz-range-track {
+      border-radius: 999px;
+      background: var(--border-color-subtle);
+      block-size: 0.35rem;
+    }
+
+    &::-moz-range-progress {
+      border-radius: 999px;
+      background: var(--link-color);
+      block-size: 0.35rem;
+    }
+
+    &::-moz-range-thumb {
+      border: 0;
+      border-radius: 50%;
+      background: var(--link-color);
+      inline-size: 0.9rem;
+      block-size: 0.9rem;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--outline-color);
+      outline-offset: 2px;
+    }
+  }
+
+  .time {
+    font-size: var(--font-size--2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  // Narrow frames: the slider takes a line of its own, above the buttons.
+  @container (max-width: 32rem) {
+    .seek {
+      flex-basis: 100%;
+      order: -1;
+    }
+
+    .time {
+      margin-inline: var(--space-3xs) auto;
+    }
+  }
+
+  .caption {
+    flex: 1;
+    margin: 0;
+    min-inline-size: 0;
+    font-size: var(--font-size--1);
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .ctl-expand {
+    margin-inline-start: auto;
+  }
+
+  .thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3xs);
+    margin: var(--space-2xs) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .thumb {
+    display: block;
+    position: relative;
+    opacity: 0.65;
+    transition:
+      opacity 200ms ease,
+      border-color 200ms ease;
+    cursor: pointer;
+    margin: 0;
+    border: 2px solid var(--border-color-subtle);
+    border-radius: var(--radius-m);
+    background: var(--card-background);
+    padding: 0;
+    aspect-ratio: 16 / 9;
+    inline-size: 100%;
+    overflow: hidden;
+
+    img {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    &:hover,
+    &:focus-visible,
+    &[aria-current='true'] {
+      opacity: 1;
+    }
+
+    &[aria-current='true'] {
+      border-color: var(--link-color);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--outline-color);
+      outline-offset: 2px;
+    }
+  }
+
+  .thumb-play {
+    display: grid;
+    position: absolute;
+    place-items: center;
+    margin: auto;
+    inset: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 65%);
+    inline-size: 1.8rem;
+    block-size: 1.8rem;
+    color: #fff;
+  }
+
+  // Enlarged view: the same viewer, centered over a dimmed page.
+  .viewer-dialog {
+    margin: 0;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: 100%;
+    max-block-size: 100%;
+    overscroll-behavior: contain;
+    color: var(--foreground-color);
+
+    &[open] {
+      display: grid;
+      place-items: center;
+    }
+
+    &::backdrop {
+      background: rgb(0 0 0 / 85%);
+    }
+
+    // As wide as fits while the controls and thumbnails stay on screen.
+    .viewer {
+      border: 1px solid var(--border-color-subtle);
+      border-radius: var(--radius-l);
+      background: var(--background-color);
+      padding: var(--space-2xs);
+      inline-size: min(96vw, max(20rem, (100dvh - 17rem) * 16 / 9));
+      max-block-size: 96dvh;
+      overflow: auto;
+    }
+
+    .viewer-top {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3xs);
+      margin-block-end: var(--space-2xs);
+    }
+
+    .viewer-title {
+      flex: 1;
+      margin: 0;
+      min-inline-size: 0;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .ctl-expand {
+      display: none;
+    }
+
+    .still {
+      cursor: auto;
+    }
+
+    .thumbs {
+      grid-template-columns: repeat(4, minmax(0, 9rem));
+      justify-content: center;
+    }
+
+    .viewer:fullscreen {
+      display: flex;
+      flex-direction: column;
+      border: 0;
+      border-radius: 0;
+      inline-size: 100%;
+      max-block-size: 100%;
+
+      .media {
+        flex: 1;
+        aspect-ratio: auto;
+        min-block-size: 0;
+      }
+    }
+  }
+
+  // Short screens (a phone on its side): the demo gets the height, thumbnails go.
+  @media (max-height: 32rem) {
+    .viewer-dialog {
+      .viewer {
+        inline-size: min(96vw, max(20rem, (100dvh - 10.5rem) * 16 / 9));
+      }
+
+      .thumbs,
+      .viewer-title {
+        display: none;
+      }
+
+      .viewer-top {
+        justify-content: flex-end;
+        margin-block-end: var(--space-3xs);
+      }
+    }
+  }
+
+  :global(html:has(.viewer-dialog[open])) {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thumb {
+      transition: none;
+    }
+  }
+
+  // Generated cover: a faint grid, like a blueprint, behind the project's icon.
+  .cover {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-s);
+    background:
+      radial-gradient(circle at 50% 42%, color-mix(in oklch, var(--brand-primary) 22%, transparent), transparent 65%),
+      linear-gradient(color-mix(in oklch, var(--brand-secondary) 14%, transparent) 1px, transparent 1px) center / 2rem
+        2rem,
+      linear-gradient(90deg, color-mix(in oklch, var(--brand-secondary) 14%, transparent) 1px, transparent 1px) center /
+        2rem 2rem;
+    padding: var(--space-s);
+    block-size: 100%;
+  }
+
+  .cover-icon {
+    display: grid;
+    place-items: center;
+    border: 1px solid color-mix(in oklch, var(--brand-primary) 45%, transparent);
+    border-radius: var(--radius-l);
+    background: var(--background-color);
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    color: var(--link-color);
+  }
+
+  .cover-path {
+    border-radius: 999px;
+    background: var(--background-color);
+    padding: 0.2em 0.8em;
+    max-inline-size: 100%;
+    color: var(--link-color);
+    font-size: var(--font-size--1);
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+</style>

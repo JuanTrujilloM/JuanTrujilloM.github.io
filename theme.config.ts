@@ -17,8 +17,9 @@ export default defineThemeConfig({
     image: null,
   },
   colors: {
-    primary: '#4f46e5',
-    secondary: '#06b6d4',
+    // Navy / corporate blue: one strong accent plus a muted steel blue.
+    primary: '#2563eb',
+    secondary: '#5b7fae',
     neutral: '#64748b',
     outline: '#f97316',
   },

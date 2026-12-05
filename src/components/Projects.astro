@@ -1,35 +1,314 @@
 ---
 import Section from '@components/Section.astro'
-import ProjectCard from '@components/ProjectCard.astro'
+import ProjectEntry from '@components/ProjectEntry.astro'
+import Reveal from '@components/islands/Reveal'
+import { Icon } from 'astro-icon/components'
 import { defaultLang, useTranslations, type Lang } from '@i18n/ui'
-import { projects } from '@data/projects'
+import { projects, projectGroups } from '@data/projects'
 
 const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
 const t = useTranslations(lang)
+
+// Standalone projects first; then each shared scope, folded under a summary of it.
+const standalone = projects.filter((p) => !p.group)
+const groups = projectGroups
+  .map((g) => ({ ...g, projects: projects.filter((p) => p.group === g.id) }))
+  .filter((g) => g.projects.length > 0)
 ---
 
-<Section id="projects" title={t('projects.title')} subtitle={t('projects.subtitle')}>
-  <ul class="projects-grid">
+<Section id="projects" title={t('projects.title')} subtitle={t('projects.subtitle')} revealContent={false}>
+  <ul class="project-list">
     {
-      projects.map((project) => (
+      standalone.map((project) => (
         <li>
-          <ProjectCard project={project} lang={lang} />
+          <Reveal client:visible>
+            <ProjectEntry project={project} lang={lang} />
+          </Reveal>
         </li>
       ))
     }
   </ul>
+
+  {
+    groups.map((group) => (
+      <details class="project-group">
+        <summary class="group-head">
+          <span class="group-rail" aria-hidden="true">
+            <span class="group-icon">
+              <Icon class="icon-closed" name="lucide:folder" size="1.35rem" />
+              <Icon class="icon-open" name="lucide:folder-open" size="1.35rem" />
+            </span>
+          </span>
+          <span class="group-text">
+            <h3 class="group-name">{group.name[lang]}</h3>
+            <span class="group-description">
+              {group.description[lang]}
+              <span class="group-count">
+                {group.projects.length} {t('projects.group.count')}
+              </span>
+            </span>
+            <span class="group-about">{group.about[lang]}</span>
+            <span class="group-preview">
+              {group.projects.map((p) => (
+                <span class="group-chip">{typeof p.name === 'string' ? p.name : p.name[lang]}</span>
+              ))}
+            </span>
+            <span class="group-toggle">
+              <span class="when-closed">{t('projects.group.show')}</span>
+              <span class="when-open">{t('projects.group.hide')}</span>
+              <Icon class="toggle-chevron" aria-hidden="true" name="lucide:chevron-down" size="1.1rem" />
+            </span>
+          </span>
+        </summary>
+
+        {/* The line running down from the folder ties these projects together. */}
+        <ul class="project-list group-list">
+          {group.projects.map((project, i) => (
+            <li style={`--i: ${i}`}>
+              <ProjectEntry project={project} lang={lang} heading="h4" />
+            </li>
+          ))}
+        </ul>
+
+        {/* Closes the group from its end, without scrolling all the way back up. */}
+        <button type="button" class="group-toggle group-close" data-group-close>
+          {t('projects.group.hide')}
+          <span class="sr-only">: {group.name[lang]}</span>
+          <Icon aria-hidden="true" name="lucide:chevron-up" size="1.1rem" />
+        </button>
+      </details>
+    ))
+  }
 </Section>
 
-<style lang="scss">
-  .projects-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-l);
-    list-style: none;
-    padding: 0;
+<script>
+  import { gsap } from 'gsap'
+  import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-    @media (min-width: 48rem) {
-      grid-template-columns: repeat(2, 1fr);
+  gsap.registerPlugin(ScrollTrigger)
+
+  // Both listeners are delegated on document, so they survive view transitions.
+  // Opening or closing a group moves everything below it: re-measure scroll effects.
+  document.addEventListener(
+    'toggle',
+    (event) => {
+      if ((event.target as Element).matches?.('details.project-group')) setTimeout(() => ScrollTrigger.refresh(), 50)
+    },
+    true,
+  )
+
+  document.addEventListener('click', (event) => {
+    const group = (event.target as Element).closest?.('[data-group-close]')?.closest('details')
+    if (!group) return
+    group.open = false
+    group.querySelector('summary')?.focus({ preventScroll: true })
+    // Instant: a smooth scroll would be cut short by the re-measure above.
+    group.scrollIntoView({ block: 'start', behavior: 'instant' })
+  })
+</script>
+
+<style lang="scss">
+  .project-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li + li {
+      margin-block-start: var(--space-xl);
+      border-block-start: 1px solid var(--border-color-subtle);
+      padding-block-start: var(--space-xl);
+    }
+  }
+
+  .project-group {
+    --group-icon: 3rem;
+    --group-line: color-mix(in oklch, var(--brand-primary) 55%, transparent);
+
+    margin-block-start: var(--space-2xl);
+    scroll-margin-block-start: 6rem;
+  }
+
+  .group-head {
+    display: flex;
+    gap: var(--space-s);
+    cursor: pointer;
+    border-radius: var(--radius-m);
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--outline-color);
+      outline-offset: 4px;
+    }
+
+    &:hover .group-toggle {
+      background: color-mix(in oklch, var(--brand-primary) 28%, transparent);
+    }
+  }
+
+  .group-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+  }
+
+  .group-about {
+    max-inline-size: var(--font-measure);
+  }
+
+  .group-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4xs);
+  }
+
+  .group-chip {
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-s);
+    background: var(--card-background);
+    padding: 0.15rem var(--space-2xs);
+    font-size: var(--font-size--1);
+  }
+
+  .group-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    transition: background-color 200ms ease;
+    cursor: pointer;
+    border: 1px solid var(--group-line);
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--brand-primary) 14%, transparent);
+    padding: var(--space-3xs) var(--space-s);
+    color: var(--link-color);
+    font-weight: 600;
+  }
+
+  .group-toggle :global(.toggle-chevron) {
+    transition: transform 300ms ease;
+  }
+
+  .group-close {
+    margin-inline-start: calc(var(--group-icon) + var(--space-s));
+    margin-block-start: var(--space-l);
+
+    &:hover {
+      background: color-mix(in oklch, var(--brand-primary) 28%, transparent);
+    }
+  }
+
+  // Closed: just the summary. Open: the names give way to the full projects.
+  .project-group:not([open]) {
+    .when-open,
+    .group-head :global(.icon-open),
+    .group-rail::after {
+      display: none;
+    }
+  }
+
+  .project-group[open] {
+    .when-closed,
+    .group-preview,
+    .group-head :global(.icon-closed) {
+      display: none;
+    }
+
+    .group-toggle :global(.toggle-chevron) {
+      transform: rotate(180deg);
+    }
+
+    .group-list > li {
+      animation: group-row-in 450ms ease both;
+      animation-delay: calc(var(--i) * 70ms);
+    }
+  }
+
+  @keyframes group-row-in {
+    from {
+      transform: translateY(1rem);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-group[open] .group-list > li {
+      animation: none;
+    }
+
+    .group-toggle :global(.toggle-chevron) {
+      transition: none;
+    }
+  }
+
+  :global(html.reduce-motion) .project-group[open] .group-list > li {
+    animation: none;
+  }
+
+  // The folder and the stretch of line under it, so the line never breaks off
+  // from the icon however many lines the description takes.
+  .group-rail {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: center;
+    inline-size: var(--group-icon);
+
+    &::after {
+      flex: 1;
+      background: var(--group-line);
+      inline-size: 2px;
+      content: '';
+    }
+  }
+
+  .group-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--group-line);
+    border-radius: var(--radius-m);
+    background: color-mix(in oklch, var(--brand-primary) 18%, var(--background-color));
+    inline-size: var(--group-icon);
+    block-size: var(--group-icon);
+    color: var(--link-color);
+  }
+
+  .group-name {
+    font-size: var(--font-size-2);
+    line-height: 1.2;
+  }
+
+  .group-description {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .group-count {
+    border: 1px solid var(--group-line);
+    border-radius: 999px;
+    padding: 0.1em 0.7em;
+    color: var(--link-color);
+    font-weight: 600;
+    font-size: var(--font-size--1);
+    white-space: nowrap;
+  }
+
+  // Starts under the middle of the folder icon.
+  .project-list.group-list {
+    margin-inline-start: calc(var(--group-icon) / 2 - 1px);
+    border-inline-start: 2px solid var(--group-line);
+    padding-inline-start: var(--space-s);
+    padding-block-start: var(--space-l);
+
+    @media (min-width: 56rem) {
+      padding-inline-start: var(--space-l);
     }
   }
 </style>

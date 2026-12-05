@@ -1,48 +1,62 @@
 ---
 import { Heading } from 'accessible-astro-components'
+import Reveal from '@components/islands/Reveal'
 
 /**
  * Section wrapper with an anchor id, optional heading and subtitle.
+ * Heading and content fade in once on scroll (React Bits AnimatedContent).
+ * Pass `revealContent={false}` when the content animates its own children.
  */
 interface Props {
   id: string
   title?: string
   subtitle?: string
   class?: string
+  revealContent?: boolean
 }
 
-const { id, title, subtitle, class: className } = Astro.props
+const { id, title, subtitle, class: className, revealContent = true } = Astro.props
 ---
 
 <section id={id} class:list={['section', className]}>
   <div class="container">
     {
       (title || subtitle) && (
-        <div class="section-head">
-          {title && (
-            <Heading level="h2" class="section-title">
-              {title}
-            </Heading>
-          )}
-          {subtitle && <p class="section-subtitle">{subtitle}</p>}
-        </div>
+        <Reveal client:visible>
+          <div class="section-head">
+            {title && (
+              <Heading level="h2" class="section-title">
+                {title}
+              </Heading>
+            )}
+            {subtitle && <p class="section-subtitle">{subtitle}</p>}
+          </div>
+        </Reveal>
       )
     }
-    <slot />
+    {
+      revealContent ? (
+        <Reveal client:visible>
+          <slot />
+        </Reveal>
+      ) : (
+        <slot />
+      )
+    }
   </div>
 </section>
 
 <style lang="scss">
   .section {
-    scroll-margin-top: var(--space-xl);
-    padding-block: var(--space-2xl);
     border-top: 1px solid var(--border-color-subtle);
+    padding-block: var(--space-2xl);
+    scroll-margin-top: var(--space-xl);
   }
 
   .section-head {
-    max-inline-size: var(--font-measure);
     margin-inline: auto;
     margin-block-end: var(--space-xl);
+    max-inline-size: var(--font-measure);
     text-align: center;
   }
 
@@ -51,8 +65,8 @@ const { id, title, subtitle, class: className } = Astro.props
   }
 
   .section-subtitle {
-    color: var(--foreground-color);
     opacity: 0.85;
+    color: var(--foreground-color);
     font-size: var(--font-size-1);
   }
 </style>

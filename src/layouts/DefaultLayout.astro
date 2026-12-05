@@ -4,6 +4,7 @@ import '../assets/scss/index.scss'
 import themeConfig from '@theme-config'
 import { SEO } from 'astro-seo'
 import Header from '@components/Header.astro'
+import SiteParticles from '@components/islands/SiteParticles'
 import { ClientRouter } from 'astro:transitions'
 import { defaultLang, useTranslations, type Lang } from '@i18n/ui'
 import type { ImageMetadata } from 'astro'
@@ -94,6 +95,10 @@ const imageUrl = imagePath ? new URL(imagePath, Astro.site).href : undefined
     <ClientRouter />
   </head>
   <body>
+    <!-- Particle field fixed behind the whole page; persists across ES/EN navigation. -->
+    <div class="site-bg" aria-hidden="true" transition:persist="site-bg">
+      <SiteParticles client:idle />
+    </div>
     <Header />
     <main id="main-content" transition:animate="fade">
       <slot />
@@ -103,6 +108,15 @@ const imageUrl = imagePath ? new URL(imagePath, Astro.site).href : undefined
 
       body {
         overflow-x: clip;
+      }
+
+      // body's background propagates to the canvas, so z-index: -1 sits above it
+      // and below all content. Pointer input is read from window, not this layer.
+      .site-bg {
+        position: fixed;
+        z-index: -1;
+        inset: 0;
+        pointer-events: none;
       }
 
       pre {

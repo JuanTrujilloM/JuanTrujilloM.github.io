@@ -5,6 +5,9 @@ import { Image } from 'astro:assets'
 import { defaultLang, useTranslations, type Lang } from '@i18n/ui'
 import { socials, contact } from '@data/site'
 import portrait from '@assets/img/juan-esteban-full.jpg'
+import HeroTagline from '@components/islands/HeroTagline'
+import HeroRole from '@components/islands/HeroRole'
+import MagnetWrap from '@components/islands/MagnetWrap'
 
 /**
  * Hero — name, role, value proposition and primary calls to action.
@@ -12,6 +15,7 @@ import portrait from '@assets/img/juan-esteban-full.jpg'
 const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
 const t = useTranslations(lang)
 const base = lang === defaultLang ? '/' : `/${lang}/`
+const focusAreas = t('hero.role.line2').split(' · ')
 ---
 
 <section id="top" class="hero">
@@ -19,24 +23,28 @@ const base = lang === defaultLang ? '/' : `/${lang}/`
     <div class="hero-content">
       <p class="hero-eyebrow">
         <span class="hero-eyebrow-line">{t('hero.role.line1')}</span>
-        <span class="hero-eyebrow-line">{t('hero.role.line2')}</span>
+        <HeroRole client:load className="hero-eyebrow-line" items={focusAreas} />
       </p>
       <h1 class="hero-title">
         {t('hero.headline.pre')}{' '}
-        <span class="text-gradient">{t('hero.headline.grad')}</span>{' '}
+        <span class="text-accent">{t('hero.headline.grad')}</span>{' '}
         {t('hero.headline.post')}
       </h1>
-      <p class="hero-tagline">{t('hero.tagline')}</p>
+      <HeroTagline client:load className="hero-tagline" text={t('hero.tagline')} />
 
       <div class="hero-cta">
-        <Link href={`${base}#projects`} isButton type="primary">
-          <Icon aria-hidden="true" name="lucide:folder-git-2" size="1.25rem" />
-          {t('hero.cta.projects')}
-        </Link>
-        <Link href={`${base}#contact`} isButton type="secondary">
-          <Icon aria-hidden="true" name="lucide:mail" size="1.25rem" />
-          {t('hero.cta.contact')}
-        </Link>
+        <MagnetWrap client:visible>
+          <Link href={`${base}#projects`} isButton type="primary">
+            <Icon aria-hidden="true" name="lucide:folder-git-2" size="1.25rem" />
+            {t('hero.cta.projects')}
+          </Link>
+        </MagnetWrap>
+        <MagnetWrap client:visible>
+          <Link href={`${base}#contact`} isButton type="secondary">
+            <Icon aria-hidden="true" name="lucide:mail" size="1.25rem" />
+            {t('hero.cta.contact')}
+          </Link>
+        </MagnetWrap>
       </div>
 
       <ul class="hero-socials" aria-label={contact.name}>
@@ -95,10 +103,10 @@ const base = lang === defaultLang ? '/' : `/${lang}/`
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-inline-size: 0;
-    padding-block: var(--space-2xl) var(--space-xl);
     padding-inline-start: var(--grid-gutter);
     padding-inline-end: var(--space-xl);
+    padding-block: var(--space-2xl) var(--space-xl);
+    min-inline-size: 0;
   }
 
   .hero-eyebrow {
@@ -119,20 +127,15 @@ const base = lang === defaultLang ? '/' : `/${lang}/`
     text-wrap: balance;
   }
 
-  .text-gradient {
-    background: linear-gradient(
-      315deg,
-      light-dark(var(--color-primary-300), var(--color-secondary-100)) 25%,
-      light-dark(var(--color-secondary-300), var(--color-primary-200))
-    );
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+  // Solid accent for the key phrase: one color reads more formal than a gradient.
+  .text-accent {
+    color: light-dark(var(--color-primary-500), var(--color-primary-200));
   }
 
-  .hero-tagline {
-    max-inline-size: 52ch;
+  /* Rendered by a React island, so it can't carry Astro's scoped attribute. */
+  .hero-content :global(.hero-tagline) {
     margin-block-start: var(--space-m);
+    max-inline-size: 52ch;
     font-size: var(--font-size-1);
   }
 
@@ -147,8 +150,8 @@ const base = lang === defaultLang ? '/' : `/${lang}/`
     display: flex;
     gap: var(--space-s);
     margin-block-start: var(--space-l);
-    list-style: none;
     padding: 0;
+    list-style: none;
   }
 
   .hero-available {
@@ -159,11 +162,11 @@ const base = lang === defaultLang ? '/' : `/${lang}/`
     font-size: var(--font-size--1);
 
     .dot {
-      inline-size: 0.6rem;
-      block-size: 0.6rem;
+      box-shadow: 0 0 0 4px color-mix(in oklch, #22c55e 25%, transparent);
       border-radius: 50%;
       background: #22c55e;
-      box-shadow: 0 0 0 4px color-mix(in oklch, #22c55e 25%, transparent);
+      inline-size: 0.6rem;
+      block-size: 0.6rem;
     }
   }
 
@@ -183,12 +186,14 @@ const base = lang === defaultLang ? '/' : `/${lang}/`
   // Kept flat and square-cornered (no shadow, no radius) for a sober, technical read.
   .hero-photo-frame {
     position: relative;
+    border: 1.5px solid var(--border-color-subtle);
+    aspect-ratio: 3717 / 6000;
     inline-size: 100%;
     max-inline-size: 22rem;
-    aspect-ratio: 3717 / 6000;
-    border: 1.5px solid var(--border-color-subtle);
   }
 
+  // Corner brackets — a restrained nod to blueprint/viewfinder marks on two
+  // opposite corners, instead of a decorative color panel.
   .hero-photo {
     position: absolute;
     inset: 0;
@@ -198,28 +203,26 @@ const base = lang === defaultLang ? '/' : `/${lang}/`
     object-position: center;
   }
 
-  // Corner brackets — a restrained nod to blueprint/viewfinder marks on two
-  // opposite corners, instead of a decorative color panel.
   .hero-photo-frame::before,
   .hero-photo-frame::after {
-    content: '';
     position: absolute;
     inline-size: 1.5rem;
     block-size: 1.5rem;
     pointer-events: none;
+    content: '';
   }
 
   .hero-photo-frame::before {
     inset-block-start: -0.5rem;
     inset-inline-start: -0.5rem;
-    border-block-start: 2px solid var(--foreground-color);
     border-inline-start: 2px solid var(--foreground-color);
+    border-block-start: 2px solid var(--foreground-color);
   }
 
   .hero-photo-frame::after {
     inset-block-end: -0.5rem;
     inset-inline-end: -0.5rem;
-    border-block-end: 2px solid var(--foreground-color);
     border-inline-end: 2px solid var(--foreground-color);
+    border-block-end: 2px solid var(--foreground-color);
   }
 </style>

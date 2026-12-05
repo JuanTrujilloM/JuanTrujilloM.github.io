@@ -3,6 +3,7 @@ import { fileURLToPath } from 'url'
 import icon from 'astro-icon'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
+import react from '@astrojs/react'
 
 // Vite configuration with path aliases and SCSS settings
 const viteConfig = {
@@ -17,6 +18,12 @@ const viteConfig = {
     },
   },
   plugins: [tailwindcss()],
+  // @astrojs/react's dev client imports react-dom/client via @astrojs/react-renderer,
+  // which Vite's dep scan misses; without this the CJS file is served raw and islands
+  // fail to hydrate in `astro dev` (production builds are unaffected).
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'react-dom/client'],
+  },
   resolve: {
     alias: {
       '@components': fileURLToPath(new URL('./src/components', import.meta.url)),
@@ -46,6 +53,6 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
-  integrations: [icon(), sitemap()],
+  integrations: [icon(), sitemap(), react()],
   vite: viteConfig,
 })

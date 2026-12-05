@@ -1,0 +1,217 @@
+---
+import { Link } from 'accessible-astro-components'
+import { Icon } from 'astro-icon/components'
+import { useTranslations, type Lang } from '@i18n/ui'
+import type { Project } from '@data/projects'
+import ProjectMedia from '@components/ProjectMedia.astro'
+
+/**
+ * One project, without a card. Every project has the same layout: its demo (or a
+ * generated cover) beside the headline facts, then problem, role and decisions,
+ * always visible, in columns across the full width.
+ */
+interface Props {
+  project: Project
+  lang: Lang
+  /** 'h4' when the project sits under a group heading. */
+  heading?: 'h3' | 'h4'
+}
+
+const { project, lang, heading: Name = 'h3' } = Astro.props
+const t = useTranslations(lang)
+const name = typeof project.name === 'string' ? project.name : project.name[lang]
+
+const linkMeta = {
+  repo: { label: t('projects.repo'), icon: 'lucide:github', type: 'secondary' as const },
+  demo: { label: t('projects.demo'), icon: 'lucide:external-link', type: 'primary' as const },
+  video: { label: t('projects.video'), icon: 'lucide:play', type: 'secondary' as const },
+}
+---
+
+<article class="project">
+  <ProjectMedia project={project} lang={lang} />
+
+  <div class="project-body">
+    <div class="project-badges">
+      {
+        project.featured && (
+          <span class="badge badge-featured">
+            <Icon aria-hidden="true" name="lucide:star" size="0.9rem" />
+            {t('projects.badge.featured')}
+          </span>
+        )
+      }
+      {project.company && <span class="badge">{t('projects.badge.company')}</span>}
+      {project.team && <span class="badge">{t('projects.badge.team')}</span>}
+      {project.private && <span class="badge">{t('projects.badge.private')}</span>}
+    </div>
+
+    <Name class="project-name">{name}</Name>
+    <p class="project-tagline">{project.tagline[lang]}</p>
+
+    <div class="project-stack">
+      <span class="sr-only">{t('projects.stack')}</span>
+      <ul>
+        {project.stack.map((tech) => <li class="chip">{tech}</li>)}
+      </ul>
+    </div>
+
+    {
+      project.links.length > 0 && (
+        <footer class="project-links">
+          {project.links.map((link) => {
+            const meta = linkMeta[link.type]
+            return (
+              <Link href={link.href} isExternal isButton type={meta.type}>
+                <Icon aria-hidden="true" name={meta.icon} size="1.1rem" />
+                {meta.label}
+              </Link>
+            )
+          })}
+        </footer>
+      )
+    }
+  </div>
+
+  <dl class="project-details">
+    <div>
+      <dt>{t('projects.problem')}</dt>
+      <dd>{project.problem[lang]}</dd>
+    </div>
+    <div>
+      <dt>{t('projects.role')}</dt>
+      <dd>{project.role[lang]}</dd>
+    </div>
+    <div>
+      <dt>{t('projects.decisions')}</dt>
+      <dd>
+        <ul class="decisions">
+          {project.decisions[lang].map((d) => <li>{d}</li>)}
+        </ul>
+      </dd>
+    </div>
+  </dl>
+</article>
+
+<style lang="scss">
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
+  }
+
+  @media (min-width: 56rem) {
+    .project {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      column-gap: var(--space-xl);
+      align-items: center;
+    }
+
+    // Decisions carry the most text, so their column is wider.
+    .project-details {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr);
+      column-gap: var(--space-l);
+      grid-column: 1 / -1;
+    }
+  }
+
+  .project-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-inline-size: 0;
+  }
+
+  .project-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4xs);
+    border: 1px solid var(--border-color-subtle);
+    border-radius: 999px;
+    padding: 0.15rem var(--space-2xs);
+    font-weight: 600;
+    font-size: var(--font-size--2);
+  }
+
+  .badge-featured {
+    border-color: transparent;
+    background: color-mix(in oklch, var(--brand-primary) 18%, transparent);
+    color: var(--link-color);
+  }
+
+  .project-name {
+    font-size: var(--font-size-2);
+    line-height: 1.2;
+  }
+
+  .project-tagline {
+    max-inline-size: var(--font-measure);
+    color: var(--foreground-color);
+  }
+
+  .project-stack ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chip {
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-s);
+    padding: 0.1rem var(--space-2xs);
+    font-size: var(--font-size--2);
+  }
+
+  .project-details {
+    display: grid;
+    gap: var(--space-s);
+    margin: 0;
+    font-size: var(--font-size-0);
+
+    dt {
+      margin-block-end: var(--space-4xs);
+      color: var(--link-color);
+      font-weight: 700;
+      font-size: var(--font-size--1);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  .decisions {
+    display: grid;
+    gap: var(--space-4xs);
+    padding-inline-start: 1.1rem;
+
+    li {
+      list-style: disc;
+    }
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-3xs);
+
+    // Smaller than the default button, so three fit on one line.
+    :global(a) {
+      gap: var(--space-3xs);
+      padding: var(--space-3xs) var(--space-xs);
+      font-size: var(--font-size--1);
+    }
+  }
+</style>

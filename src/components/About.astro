@@ -3,16 +3,26 @@ import Section from '@components/Section.astro'
 import { Icon } from 'astro-icon/components'
 import { defaultLang, useTranslations, type Lang } from '@i18n/ui'
 import { tracks } from '@data/site'
+import Spotlight from '@components/islands/Spotlight'
+import Stat from '@components/islands/Stat'
 
 const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
 const t = useTranslations(lang)
 
 const facts = [
-  { icon: 'lucide:graduation-cap', label: t('about.education.label'), value: t('about.education.value'), meta: t('about.education.dates') },
+  {
+    icon: 'lucide:graduation-cap',
+    label: t('about.education.label'),
+    value: t('about.education.value'),
+    meta: t('about.education.dates'),
+  },
   { icon: 'lucide:award', label: t('about.gpa.label'), value: t('about.gpa.value') },
   { icon: 'lucide:map-pin', label: t('about.location.label'), value: t('about.location.value') },
   { icon: 'lucide:languages', label: t('about.languages.label'), value: t('about.languages.value') },
 ]
+
+// "4.54 / 5.0" -> counts up to 4.54, keeps " / 5.0" as a static suffix.
+const gpa = t('about.gpa.value').match(/^(\d+(?:\.(\d+))?)(.*)$/)
 ---
 
 <Section id="about" title={t('about.title')}>
@@ -30,7 +40,17 @@ const facts = [
             </span>
             <span class="fact-body">
               <span class="fact-label">{f.label}</span>
-              <span class="fact-value">{f.value}</span>
+              {f.value === t('about.gpa.value') && gpa ? (
+                <Stat
+                  client:visible
+                  className="fact-value"
+                  value={Number(gpa[1])}
+                  decimals={gpa[2]?.length ?? 0}
+                  suffix={gpa[3]}
+                />
+              ) : (
+                <span class="fact-value">{f.value}</span>
+              )}
               {f.meta && <span class="fact-meta">{f.meta}</span>}
             </span>
           </li>
@@ -45,29 +65,31 @@ const facts = [
     <div class="tracks-grid">
       {
         tracks.map((track) => (
-          <div class="track-card">
-            <div class="track-head">
-              <span class="track-icon" aria-hidden="true">
-                <Icon name={track.icon} size="1.5rem" />
-              </span>
-              <div>
-                <p class="track-name">{track.name[lang]}</p>
-                <p class="track-count">
-                  {track.courses[lang].length} {t('about.tracks.courses')}
-                </p>
+          <Spotlight client:visible>
+            <div class="track-card">
+              <div class="track-head">
+                <span class="track-icon" aria-hidden="true">
+                  <Icon name={track.icon} size="1.5rem" />
+                </span>
+                <div>
+                  <p class="track-name">{track.name[lang]}</p>
+                  <p class="track-count">
+                    {track.courses[lang].length} {t('about.tracks.courses')}
+                  </p>
+                </div>
               </div>
+              {track.courses[lang].length > 0 && (
+                <ul class="track-courses">
+                  {track.courses[lang].map((course) => (
+                    <li>
+                      <Icon class="course-icon" name="lucide:check" size="1rem" aria-hidden="true" />
+                      <span>{course}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-            {track.courses[lang].length > 0 && (
-              <ul class="track-courses">
-                {track.courses[lang].map((course) => (
-                  <li>
-                    <Icon class="course-icon" name="lucide:check" size="1rem" aria-hidden="true" />
-                    <span>{course}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          </Spotlight>
         ))
       }
     </div>
@@ -98,8 +120,8 @@ const facts = [
   .about-facts {
     display: grid;
     gap: var(--space-2xs);
-    list-style: none;
     padding: 0;
+    list-style: none;
   }
 
   .fact {
@@ -107,17 +129,18 @@ const facts = [
     gap: var(--space-s);
     border: 1px solid var(--border-color-subtle);
     border-radius: var(--radius-l);
+    background: var(--card-background);
     padding: var(--space-s);
   }
 
   .fact-icon {
     display: grid;
-    place-items: center;
     flex-shrink: 0;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
+    place-items: center;
     border-radius: var(--radius-m);
     background: color-mix(in oklch, var(--brand-primary) 15%, transparent);
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
     color: var(--link-color);
   }
 
@@ -127,12 +150,13 @@ const facts = [
   }
 
   .fact-label {
-    color: var(--foreground-color);
     opacity: 0.7;
+    color: var(--foreground-color);
     font-size: var(--font-size--1);
   }
 
-  .fact-value {
+  // :global so it also reaches the GPA counter, which a React island renders.
+  .fact-body :global(.fact-value) {
     font-weight: 600;
   }
 
@@ -147,28 +171,28 @@ const facts = [
 
   .tracks-title {
     display: block;
-    text-align: center;
-    font-size: var(--font-size-3);
     font-weight: 700;
+    font-size: var(--font-size-3);
     line-height: 1.15;
+    text-align: center;
   }
 
   .tracks-title::after {
-    content: '';
     display: block;
-    inline-size: 3.5rem;
-    block-size: 4px;
     margin: var(--space-3xs) auto 0;
     border-radius: 999px;
     background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+    inline-size: 3.5rem;
+    block-size: 4px;
+    content: '';
   }
 
   .tracks-intro {
-    max-inline-size: 65ch;
-    margin-block: var(--space-s) var(--space-l);
-    margin-inline: auto;
-    font-size: var(--font-size-1);
     opacity: 0.9;
+    margin-inline: auto;
+    margin-block: var(--space-s) var(--space-l);
+    max-inline-size: 65ch;
+    font-size: var(--font-size-1);
     text-align: center;
     text-wrap: balance;
   }
@@ -189,46 +213,46 @@ const facts = [
     gap: var(--space-s);
     border: 1px solid var(--border-color-subtle);
     border-radius: var(--radius-l);
+    background: var(--card-background);
     padding: var(--space-l);
-    background: color-mix(in oklch, var(--foreground-color) 3%, transparent);
   }
 
   .track-head {
     display: flex;
     align-items: center;
     gap: var(--space-s);
-    padding-block-end: var(--space-s);
     border-block-end: 1px solid var(--border-color-subtle);
+    padding-block-end: var(--space-s);
   }
 
   .track-icon {
     display: grid;
-    place-items: center;
     flex-shrink: 0;
-    inline-size: 3rem;
-    block-size: 3rem;
+    place-items: center;
     border-radius: var(--radius-m);
     background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    inline-size: 3rem;
+    block-size: 3rem;
     color: #fff;
   }
 
   .track-name {
-    font-size: var(--font-size-1);
     font-weight: 700;
+    font-size: var(--font-size-1);
     line-height: 1.2;
   }
 
   .track-count {
-    color: var(--foreground-color);
     opacity: 0.7;
+    color: var(--foreground-color);
     font-size: var(--font-size--1);
   }
 
   .track-courses {
     display: grid;
     gap: var(--space-2xs);
-    list-style: none;
     padding: 0;
+    list-style: none;
   }
 
   .track-courses li {

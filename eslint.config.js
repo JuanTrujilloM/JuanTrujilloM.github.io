@@ -13,6 +13,7 @@ export default [
       'node_modules/**',
       '.astro/**',
       '**/*.d.ts', // Ignore generated TypeScript declaration files
+      'src/components/react-bits/**', // Vendored React Bits sources, kept as published upstream
     ],
   },
 

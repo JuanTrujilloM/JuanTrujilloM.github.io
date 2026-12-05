@@ -2,12 +2,52 @@
 import Section from '@components/Section.astro'
 import { defaultLang, useTranslations, type Lang, type UIKey } from '@i18n/ui'
 import { stack } from '@data/site'
+import TechLoop, { type TechLogo } from '@components/islands/TechLoop'
+import simpleIcons from '@iconify-json/simple-icons/icons.json'
+import { getIconData, iconToHTML, iconToSVG } from '@iconify/utils'
 
 const lang = ((Astro.currentLocale as Lang) ?? defaultLang) as Lang
 const t = useTranslations(lang)
+
+// Brand marks (Simple Icons) for the stack items that have one, inlined at build time.
+const loopIcons: [title: string, icon: string][] = [
+  ['Python', 'python'],
+  ['Java', 'openjdk'],
+  ['TypeScript', 'typescript'],
+  ['JavaScript', 'javascript'],
+  ['C++', 'cplusplus'],
+  ['PHP', 'php'],
+  ['Django', 'django'],
+  ['Laravel', 'laravel'],
+  ['Node.js', 'nodedotjs'],
+  ['NestJS', 'nestjs'],
+  ['React', 'react'],
+  ['Next.js', 'nextdotjs'],
+  ['Tailwind CSS', 'tailwindcss'],
+  ['Pandas', 'pandas'],
+  ['NumPy', 'numpy'],
+  ['scikit-learn', 'scikitlearn'],
+  ['PostgreSQL', 'postgresql'],
+  ['MySQL', 'mysql'],
+  ['MongoDB', 'mongodb'],
+  ['Docker', 'docker'],
+  ['GitHub Actions', 'githubactions'],
+  ['Git', 'git'],
+  ['Linux', 'linux'],
+]
+
+const logos: TechLogo[] = loopIcons.flatMap(([title, name]) => {
+  const data = getIconData(simpleIcons, name)
+  if (!data) return []
+  const { attributes, body } = iconToSVG(data, { height: 'auto' })
+  return [{ title, svg: iconToHTML(body, { ...attributes, fill: 'currentColor', 'aria-hidden': 'true' }) }]
+})
 ---
 
 <Section id="stack" title={t('stack.title')} subtitle={t('stack.subtitle')}>
+  <div class="stack-loop">
+    <TechLoop client:visible logos={logos} label={t('stack.title')} />
+  </div>
   <div class="stack-grid">
     {
       stack.map((category) => (
@@ -25,6 +65,12 @@ const t = useTranslations(lang)
 </Section>
 
 <style lang="scss">
+  .stack-loop {
+    opacity: 0.85;
+    margin-block-end: var(--space-xl);
+    color: var(--foreground-color);
+  }
+
   .stack-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -43,16 +89,16 @@ const t = useTranslations(lang)
     margin-block-end: var(--space-xs);
     color: var(--link-color);
     font-size: var(--font-size-0);
-    text-transform: uppercase;
     letter-spacing: 0.05em;
+    text-transform: uppercase;
   }
 
   .stack-items {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3xs);
-    list-style: none;
     padding: 0;
+    list-style: none;
   }
 
   .chip {

@@ -7,7 +7,6 @@ export const contact = {
   name: 'Juan Esteban Trujillo Montes',
   emailPersonal: 'juantru2211@gmail.com',
   emailInstitutional: 'jetrujillm@eafit.edu.co',
-  phone: '305 293 60 80',
   location: 'Medellín, Colombia',
   linkedin: 'https://www.linkedin.com/in/juan-esteban-trujillo-montes-714a34365/',
   github: 'https://github.com/JuanTrujilloM',
