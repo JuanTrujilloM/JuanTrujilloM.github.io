@@ -48,7 +48,7 @@ PCA: **4.54/5.0** (rendimiento académico sobresaliente).
 - Apoyo a la docencia en actividades académicas.
 
 ### Inmersión Talento — Área de Talento Humano — Forjas Bolívar S.A.
-*(Abril 2026 – Agosto 2026)*
+*(Abril 2026 – Diciembre 2026)*
 
 - Desarrollo de un chatbot de atención en Talento Humano ("Forja Talento") mediante Botpress, desplegado vía widget web y código QR, con menú de 8 opciones de autoservicio para colaboradores.
 - Diseño e implementación de una aplicación en AppSheet para la gestión de registros de capacitación, con estructura de tablas relacionales y un dashboard de seguimiento con 4 gráficos.

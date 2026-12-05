@@ -1,6 +1,8 @@
 /**
- * Work & academic experience. Faithful to docs/PERFIL.md (dates and bullets
- * transcribed, translated to English without adding facts). Most recent first.
+ * Work & academic experience, most recent first. Older entries follow
+ * docs/PERFIL.md. The immersion entry summarizes its three projects and stays
+ * general on purpose (company work: no internal names, figures or content).
+ * The LabSoft entry covers only the user's own commits in each project.
  */
 
 import type { Localized, LocalizedList } from './projects'
@@ -14,20 +16,48 @@ export type Experience = {
 
 export const experience: Experience[] = [
   {
+    org: 'LabSoft — Universidad EAFIT',
+    role: {
+      es: 'Desarrollador en el laboratorio de software',
+      en: 'Developer at the Software Lab',
+    },
+    period: { es: 'Junio 2026 – Actualidad', en: 'June 2026 – Present' },
+    bullets: {
+      es: [
+        'LabSoft Mobility: rol que tramita los presupuestos aprobados, cinco nuevos tipos de presupuesto (desde el modelo y la API hasta los formularios en Vue) y exportación a Excel.',
+        'Programas de asignaturas: modelos y API de cursos y programas, buscador en Vue y carga masiva desde el administrador.',
+        'LabSoft TaskBoard: base de la aplicación, con backend, autenticación JWT, modelo de datos, pantallas de gestión y despliegue con Docker.',
+        'LabSoft Cacao: únicamente la parte web, con la API que guarda las inspecciones, su envío desde la PWA y la ubicación de cada foto.',
+        'LabSoft Presenter: adaptación de la aplicación a Windows y Linux y generación de los instalables descargables.',
+      ],
+      en: [
+        'LabSoft Mobility: the role that processes approved budgets, five new budget types (from the model and API to the Vue forms) and Excel export.',
+        'Course Programs: course and program models and API, the Vue search screen and bulk upload from the admin.',
+        'LabSoft TaskBoard: the application foundation, with backend, JWT authentication, data model, management screens and Docker deployment.',
+        'LabSoft Cacao: the web side only, with the API that stores inspections, sending them from the PWA and locating each photo.',
+        'LabSoft Presenter: brought the application to Windows and Linux and produced the downloadable builds.',
+      ],
+    },
+  },
+  {
     org: 'Forjas Bolívar S.A.',
     role: {
       es: 'Inmersión Talento — Área de Talento Humano',
       en: 'Talent Immersion — Human Resources',
     },
-    period: { es: 'Abril 2026 – Agosto 2026', en: 'April 2026 – August 2026' },
+    period: { es: 'Abril 2026 – Diciembre 2026', en: 'April 2026 – December 2026' },
     bullets: {
       es: [
-        'Desarrollo de un chatbot de atención en Talento Humano ("Forja Talento") con Botpress, desplegado vía widget web y código QR, con un menú de 8 opciones de autoservicio para colaboradores.',
-        'Diseño e implementación de una aplicación en AppSheet para la gestión de registros de capacitación, con tablas relacionales y un dashboard de seguimiento con 4 gráficos.',
+        'Asistente virtual de Talento Humano: chatbot web de autoservicio en Botpress, con menús guiados y respuestas validadas por el área para las consultas frecuentes de los colaboradores.',
+        'Digitalización de actas de capacitación: aplicación en AppSheet que reemplaza el formato en papel, con registro de asistentes, firma digital y tablero de seguimiento.',
+        'Centralización de la información de empleados: plataforma web interna (Django REST, Vue 3 con TypeScript y SQL Server) con acceso según el perfil, historial de cambios, reportes, analítica y alertas de vencimiento de contratos.',
+        'Documentación técnica y registro de decisiones para el traspaso de las soluciones.',
       ],
       en: [
-        'Built an HR support chatbot ("Forja Talento") with Botpress, deployed via a web widget and QR code, with an 8-option self-service menu for employees.',
-        'Designed and implemented an AppSheet application to manage training records, with relational tables and a tracking dashboard with 4 charts.',
+        'HR Virtual Assistant: self-service web chatbot in Botpress, with guided menus and department-approved answers to employees’ frequent questions.',
+        'Training Records Digitization: AppSheet application that replaces the paper form, with attendee records, digital signatures and a tracking dashboard.',
+        'Employee Information Hub: internal web platform (Django REST, Vue 3 with TypeScript and SQL Server) with profile-based access, change history, reports, analytics and contract expiry alerts.',
+        'Technical documentation and decision records to hand the solutions over.',
       ],
     },
   },
