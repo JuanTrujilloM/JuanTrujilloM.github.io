@@ -31,7 +31,7 @@ export default defineThemeConfig({
     { label: 'GitHub', href: 'https://github.com/JuanTrujilloM', icon: 'lucide:github' },
     {
       label: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/juan-esteban-trujillo-montes-714a34365/',
+      href: 'https://www.linkedin.com/in/juan-esteban-trujillo-montes/',
       icon: 'lucide:linkedin',
     },
     { label: 'Email', href: 'mailto:juantru2211@gmail.com', icon: 'lucide:mail' },

@@ -12,7 +12,7 @@
 - **Correo personal:** juantru2211@gmail.com
 - **Teléfono:** 305 293 60 80
 - **Ubicación:** Medellín, Colombia
-- **LinkedIn:** https://www.linkedin.com/in/juan-esteban-trujillo-montes-714a34365/
+- **LinkedIn:** https://www.linkedin.com/in/juan-esteban-trujillo-montes/
 - **GitHub:** https://github.com/JuanTrujilloM
 
 ---

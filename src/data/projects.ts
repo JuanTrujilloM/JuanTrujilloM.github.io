@@ -43,12 +43,12 @@ export const projectGroups: { id: ProjectGroup; name: Localized; description: Lo
     id: 'labsoft',
     name: { es: 'LabSoft', en: 'LabSoft' },
     description: {
-      es: 'Proyectos del laboratorio de software de la Universidad EAFIT.',
-      en: 'Projects from the software lab at Universidad EAFIT.',
+      es: 'Proyectos de un grupo de desarrollo liderado por un profesor de la Universidad EAFIT.',
+      en: 'Projects from a professor-led development group at Universidad EAFIT.',
     },
     about: {
-      es: 'LabSoft construye software en equipo para la universidad y su comunidad. He participado en herramientas de gestión de movilidades, tareas y programas de asignaturas, en la parte web de una app de visión por computador para cacao y en una aplicación para presentar en clase.',
-      en: 'LabSoft builds software as a team for the university and its community. I have worked on tools to manage academic mobility, tasks and course programs, on the web side of a computer-vision app for cocoa and on an app for presenting in class.',
+      es: 'LabSoft es un grupo de desarrollo, liderado por un profesor, que construye software en equipo para la universidad y su comunidad. He participado en herramientas de gestión de movilidades, tareas y programas de asignaturas, en la parte web de una app de visión por computador para cacao y en una aplicación para presentar en clase.',
+      en: 'LabSoft is a professor-led development group that builds software as a team for the university and its community. I have worked on tools to manage academic mobility, tasks and course programs, on the web side of a computer-vision app for cocoa and on an app for presenting in class.',
     },
   },
 ]

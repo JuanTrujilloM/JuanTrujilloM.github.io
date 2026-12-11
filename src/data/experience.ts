@@ -18,8 +18,8 @@ export const experience: Experience[] = [
   {
     org: 'LabSoft — Universidad EAFIT',
     role: {
-      es: 'Desarrollador en el laboratorio de software',
-      en: 'Developer at the Software Lab',
+      es: 'Desarrollador en un grupo de desarrollo liderado por un profesor',
+      en: 'Developer at a professor-led development group',
     },
     period: { es: 'Junio 2026 – Actualidad', en: 'June 2026 – Present' },
     bullets: {
